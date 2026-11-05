@@ -1,27 +1,21 @@
 """
-Orquestador CARMON (Fase 3) — el punto de entrada que cada cron de GitHub Actions ejecuta.
+Orquestador CARMON (Fase 3) — punto de entrada que cada cron de GitHub Actions ejecuta.
 
-  python -m carmon.run pulso_4h     # pulso 4H (al cierre de vela)
-  python -m carmon.run diario       # digest diario (13:00 UTC)
-  python -m carmon.run semanal      # semanal estratégico (lunes 9:00 ES)
-  python -m carmon.run alertas      # chequeo horario (push solo si hay trigger)
+  python -m carmon.run pulso_4h | diario | semanal | alertas
 
-Flujo de un informe: recoge datos → snapshot → render de ficha BTC → redacta (Claude)
-→ ensambla PDF → envía por Telegram (texto corto + PDF + imagen de la ficha).
-El de alertas NO llama a Claude: solo mira el snapshot y hace saltar el móvil si cambia algo.
-
-Degrada sin romper: si un bloque falta, el redactor lo marca "s/d"; si Telegram no está
-configurado, cae a modo DRY (consola). Pensado para correr en el runner (red abierta).
+Flujo de un informe: recoge datos → snapshot → ficha BTC → redacta → PDF → Telegram.
+Redacción: si hay ANTHROPIC_API_KEY usa Claude (voz completa); si no, el redactor
+LOCAL de plantillas (gratis). Las alertas no redactan: solo miran el snapshot.
 """
 from __future__ import annotations
+import os
 import sys
 import datetime as dt
 
 from . import DATA
 from .run_fetch import recoger
 from .fetchers import precio
-from . import ficha, redactor, pdf
-from . import alertas as A
+from . import ficha, redactor, plantilla, pdf
 from .run_alertas import ciclo as ciclo_alertas
 from .notificador import telegram
 
@@ -29,42 +23,45 @@ TIPOS = ("pulso_4h", "diario", "semanal", "alertas")
 
 
 def _ficha_btc(snap: dict, tf: str = "4h") -> str | None:
-    """Renderiza la ficha de BTC al TF pedido. Funding desde el avizor (Coinalyze)."""
+    """Renderiza la ficha BTC e inyecta su resumen (nivel clave/sesgo/rango) en el snapshot."""
     try:
         velas = precio.fetch(interval=tf, limit=400)
         df = precio.a_dataframe(velas)
         avz = snap.get("bloques", {}).get("avizor", {})
         funding = avz.get("funding") if isinstance(avz, dict) else None
-        precio_vivo = float(df["close"].iloc[-1])
         out = str(DATA / f"ficha-btc-{tf}.png")
-        ficha.render(df, funding=funding if funding is not None else 0.0,
-                     precio_vivo=precio_vivo, out_path=out, tf=tf.upper())
+        r = ficha.render(df, funding=funding if funding is not None else 0.0,
+                         precio_vivo=float(df["close"].iloc[-1]), out_path=out, tf=tf.upper())
+        snap.setdefault("bloques", {})["ficha"] = {
+            "nivel_clave": r["niveles"]["nivel_clave"], "sesgo": r["sesgo"], "rango": r["rango"]}
         return out
-    except Exception as e:  # noqa: BLE001 — la ficha es complemento, no debe tumbar el informe
+    except Exception as e:  # noqa: BLE001 — la ficha es complemento, no tumba el informe
         print(f"  ⚠️  ficha no disponible ({str(e)[:70]})")
         return None
+
+
+def _redactar(snap: dict, tipo: str) -> dict:
+    """Con clave → Claude; sin clave → plantillas locales (gratis)."""
+    if os.getenv("ANTHROPIC_API_KEY"):
+        texto = redactor.redactar(snap, tipo)
+        if not texto.get("_dry"):
+            return texto
+    return plantilla.redactar(snap, tipo)
 
 
 def _informe(tipo: str) -> None:
     print(f"· recogiendo datos para {tipo} …")
     snap = recoger()
-
     tf = "4h" if tipo == "pulso_4h" else "1d"
     print("· renderizando ficha …")
     ficha_png = _ficha_btc(snap, tf)
-
-    print("· redactando (Claude) …")
-    texto = redactor.redactar(snap, tipo)
-    if texto.get("_dry"):
-        print("  ⚠️  sin ANTHROPIC_API_KEY — no se redactó (modo DRY).")
-        return
+    print("· redactando …")
+    texto = _redactar(snap, tipo)
 
     fecha = dt.date.today().strftime("%d-%b-%Y")
-    titulos = {"pulso_4h": "CARMON · Pulso 4H", "diario": "CARMON · Diario",
-               "semanal": "CARMON · Semanal"}
+    titulos = {"pulso_4h": "CARMON · Pulso 4H", "diario": "CARMON · Diario", "semanal": "CARMON · Semanal"}
     out_pdf = str(DATA / f"{tipo}.pdf")
-    pdf.a_pdf(titulos.get(tipo, "CARMON"), f"{fecha} · BTCUSDT",
-              texto["pdf"], out_pdf, ficha_png=ficha_png)
+    pdf.a_pdf(titulos.get(tipo, "CARMON"), f"{fecha} · BTCUSDT", texto["pdf"], out_pdf, ficha_png=ficha_png)
 
     print("· enviando a Telegram …")
     telegram.enviar(texto.get("telegram") or texto["pdf"][:800], imagen=ficha_png)
@@ -78,8 +75,7 @@ def main() -> None:
         raise SystemExit(f"tipo no válido: {tipo}. Usa uno de {TIPOS}.")
     if tipo == "alertas":
         print("· chequeo de alertas …")
-        snap = recoger()
-        ciclo_alertas(snap)
+        ciclo_alertas(recoger())
     else:
         _informe(tipo)
 
