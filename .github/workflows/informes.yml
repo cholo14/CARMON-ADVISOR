@@ -1,0 +1,61 @@
+name: CARMON informes
+
+on:
+  schedule:
+    - cron: '2 0,4,8,12,16,20 * * *'   # pulso 4H
+    - cron: '1 * * * *'                # alertas
+    - cron: '0 13 * * *'               # diario
+    - cron: '0 7 * * 1'                # semanal (lunes 9:00 ES verano)
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "pulso_4h | diario | semanal | alertas"
+        required: true
+        default: "diario"
+
+concurrency:
+  group: carmon-informes
+  cancel-in-progress: false
+
+jobs:
+  emitir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Que informe toca
+        id: tipo
+        run: |
+          case "${{ github.event.schedule }}" in
+            "2 0,4,8,12,16,20 * * *") T=pulso_4h ;;
+            "1 * * * *")              T=alertas ;;
+            "0 13 * * *")             T=diario ;;
+            "0 7 * * 1")              T=semanal ;;
+            *)                        T="${{ github.event.inputs.tipo }}" ;;
+          esac
+          echo "tipo=$T" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: wkhtmltopdf
+        run: sudo apt-get update && sudo apt-get install -y wkhtmltopdf
+      - name: Dependencias
+        run: pip install -r requirements.txt
+      - name: Restaurar estado
+        uses: actions/cache/restore@v4
+        with:
+          path: data/cache
+          key: carmon-estado-${{ github.run_id }}
+          restore-keys: carmon-estado-
+      - name: Emitir
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m carmon.run ${{ steps.tipo.outputs.tipo }}
+      - name: Guardar estado
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/cache
+          key: carmon-estado-${{ github.run_id }}
