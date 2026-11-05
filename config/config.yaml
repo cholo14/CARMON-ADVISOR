@@ -1,0 +1,63 @@
+# CARMON Advisor — configuración central
+activo_principal: BTCUSDT
+
+bolsa:
+  cripto:   [BTC, ETH, SOL, BNB, XRP, ADA, AVAX, LINK, DOT, HYPE, TAO, SUI, DOGE, LTC]
+  acciones: [COIN, MSTR, CRCL]
+  indices:  [BTC.D, USDT.D, TOTAL3]
+
+# RÉGIMEN: las 6 condiciones de expansión (umbrales OFICIALES)
+regimen:
+  condiciones:
+    sma365_dist:      {min: 0.02,  desc: "precio sobre SMA365 ≥ +2%"}
+    sma90_dist:       {min: 0.00,  desc: "precio sobre SMA90 ≥ 0%"}
+    sma90_pendiente:  {min: 0.00,  desc: "pendiente SMA90 (14d) ≥ 0%"}
+    retorno_28d:      {min: 0.03,  desc: "retorno 28D ≥ +3%"}
+    young_mvrv_7d:    {min: 1.020, desc: "Young MVRV (media 7D) ≥ 1.020"}
+    lth_sopr_7d:      {min: 1.000, desc: "LTH SOPR (media 7D) ≥ 1.000"}
+  dias_confirmacion: 3
+
+niveles_ref:
+  coste_sth:     74400
+  sma365:        79400
+  breakeven_etf: 82600
+  open_anual:    87500
+  coste_lth:     49300
+
+avizor:
+  funding_neutral: 0.0001
+  funding_ligero:  0.0003
+
+cache_ttl:
+  rapido: 300
+  medio:  3600
+  lento:  43200
+
+endpoints:
+  binance_klines: "https://data-api.binance.vision/api/v3/klines"
+  coinalyze:      "https://api.coinalyze.net/v1"
+  brk:            "https://bitview.space/api"
+  farside:        "https://farside.co.uk/btc/"
+  fred:           "https://api.stlouisfed.org/fred/series/observations"
+  coingecko:      "https://api.coingecko.com/api/v3"
+
+informes:
+  pulso_4h: {cron_utc: "2 0,4,8,12,16,20 * * *", settle_min: 2}
+  diario:   {cron_utc: "0 13 * * *"}
+  semanal:  {cron_utc: "0 7 * * 1"}
+  alertas:  {cron_utc: "1 * * * *"}
+
+alertas:
+  nivel_cercano: {umbral_pct: 0.006, severidad: aviso, niveles: [coste_sth, sma365, breakeven_etf, open_anual]}
+  cambio_regimen: {severidad: urgente}
+  funding_cargado: {umbral: 0.0003, severidad: aviso}
+  avizor_sesgo: {severidad: aviso}
+  rotura_rango_4h: {severidad: urgente}
+
+redactor:
+  modelos:
+    diario:   "claude-sonnet-4-5"
+    semanal:  "claude-opus-4-8"
+    pulso_4h: "claude-haiku-4-5"
+  max_tokens: 3000
+  temperatura: 0.4
