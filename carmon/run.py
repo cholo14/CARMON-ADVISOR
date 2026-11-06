@@ -60,12 +60,18 @@ def _informe(tipo: str) -> None:
 
     fecha = dt.date.today().strftime("%d-%b-%Y")
     titulos = {"pulso_4h": "CARMON · Pulso 4H", "diario": "CARMON · Diario", "semanal": "CARMON · Semanal"}
-    out_pdf = str(DATA / f"{tipo}.pdf")
-    pdf.a_pdf(titulos.get(tipo, "CARMON"), f"{fecha} · BTCUSDT", texto["pdf"], out_pdf, ficha_png=ficha_png)
 
+    # El informe (texto + ficha) se manda SIEMPRE primero → garantiza que llega al móvil.
     print("· enviando a Telegram …")
-    telegram.enviar(texto.get("telegram") or texto["pdf"][:800], imagen=ficha_png)
-    telegram.enviar_documento(out_pdf, texto=titulos.get(tipo, "CARMON"))
+    telegram.enviar(texto.get("telegram") or texto["pdf"][:3500], imagen=ficha_png)
+
+    # El PDF es un extra: si el motor falla en el runner, no tumba el informe.
+    try:
+        out_pdf = str(DATA / f"{tipo}.pdf")
+        pdf.a_pdf(titulos.get(tipo, "CARMON"), f"{fecha} · BTCUSDT", texto["pdf"], out_pdf, ficha_png=ficha_png)
+        telegram.enviar_documento(out_pdf, texto=titulos.get(tipo, "CARMON"))
+    except Exception as e:  # noqa: BLE001
+        print(f"  ⚠️  PDF no generado ({str(e)[:80]}); el informe ya fue por texto + ficha.")
     print("✅ informe emitido.")
 
 
