@@ -2,10 +2,10 @@ name: CARMON informes
 
 on:
   schedule:
-    - cron: '2 0,4,8,12,16,20 * * *'   # pulso 4H
-    - cron: '1 * * * *'                # alertas
-    - cron: '0 13 * * *'               # diario
-    - cron: '0 7 * * 1'                # semanal (lunes 9:00 ES verano)
+    - cron: '2 0,4,8,12,16,20 * * *'
+    - cron: '1 * * * *'
+    - cron: '0 13 * * *'
+    - cron: '0 7 * * 1'
   workflow_dispatch:
     inputs:
       tipo:
@@ -48,10 +48,9 @@ jobs:
           restore-keys: carmon-estado-
       - name: Emitir
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          COINALYZE_API_KEY: ${{ a0c7cf4c-2ba2-4839-a7df-70ffbff75507 }}
-          TELEGRAM_TOKEN: ${{ 8811796295:AAHqgPHgQ81WLR3IHiSWCYmzR8LzZ3i0_ss }}
-          TELEGRAM_CHAT_ID: ${{ 600642152 }}
+          COINALYZE_API_KEY: ${{ secrets.COINALYZE_API_KEY }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m carmon.run ${{ steps.tipo.outputs.tipo }}
       - name: Guardar estado
         if: always()
