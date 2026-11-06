@@ -36,8 +36,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: wkhtmltopdf
-        run: sudo apt-get update && sudo apt-get install -y wkhtmltopdf
+      - name: Libs PDF
+        run: |
+          sudo apt-get update || true
+          sudo apt-get install -y libpango-1.0-0 libpangocairo-1.0-0 libffi-dev || true
+          sudo apt-get install -y libgdk-pixbuf-2.0-0 || sudo apt-get install -y libgdk-pixbuf2.0-0 || true
       - name: Dependencias
         run: pip install -r requirements.txt
       - name: Restaurar estado
