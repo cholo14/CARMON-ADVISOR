@@ -17,7 +17,8 @@ from .indicadores import regimen as regimen_mod
 from .indicadores import intermercado as intermercado_mod
 
 
-def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = None) -> dict:
+def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = None,
+            informe: str = "diario") -> dict:
     cfg = load_config()
     snap = {"generado": dt.datetime.utcnow().isoformat() + "Z", "activo": cfg["activo_principal"], "bloques": {}}
 
@@ -40,7 +41,8 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
     for nombre, mod, vel in [("avizor", avizor, "rapido"), ("etf", etf, "lento"), ("macro", macro, "medio"),
                              ("dominancias", dominancias, "medio"), ("liquidez", liquidez, "rapido")]:
         try:
-            snap["bloques"][nombre] = obtener(nombre, vel, mod.fetch, forzar=forzar)
+            fn = (lambda: avizor.fetch(informe=informe)) if nombre == "avizor" else mod.fetch
+            snap["bloques"][nombre] = obtener(nombre, vel, fn, forzar=forzar)
         except Exception as e:  # noqa: BLE001
             snap["bloques"][nombre] = {"_error": str(e)[:120]}
 
