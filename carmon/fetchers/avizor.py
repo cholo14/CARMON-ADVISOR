@@ -97,6 +97,9 @@ def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = 
     ahora = int(time.time()); desde = ahora - VENTANA.get(interval, 24 * 3600)
 
     funding = _valor_actual(_get("/funding-rate", {"symbols": symbol}))
+    # Coinalyze devuelve el funding ya en % (p.ej. 0.01 = 0.01%/8h) → pasamos a fracción.
+    if isinstance(funding, (int, float)):
+        funding = funding / 100.0
     oi_now = _valor_actual(_get("/open-interest", {"symbols": symbol, "convert_to_usd": "true"}))
     oi_hist = _ult_history(_get("/open-interest-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}))
     oi_prev = float(oi_hist[0]["c"]) if oi_hist and "c" in oi_hist[0] else None
@@ -113,7 +116,8 @@ def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = 
 
     votos = 0
     if funding is not None:
-        votos += 1 if funding > F_NEUTRAL else (-1 if funding < -F_NEUTRAL else 0)
+        # Funding es señal CONTRARIA: positivo (longs saturados) → sesgo bajista.
+        votos += -1 if funding > F_NEUTRAL else (1 if funding < -F_NEUTRAL else 0)
     if oi_chg is not None:
         votos += 1 if oi_chg > 0.01 else (-1 if oi_chg < -0.01 else 0)
     if cvd_futs is not None:
