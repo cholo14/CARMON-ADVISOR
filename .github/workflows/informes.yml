@@ -28,7 +28,7 @@ jobs:
           case "${{ github.event.schedule }}" in
             "2 0,4,8,12,16,20 * * *") T=pulso_4h ;;
             "1 * * * *")              T=alertas ;;
-            "0 13 * * *")             T=diario ;;
+            "0 08 * * *")             T=diario ;;
             "0 7 * * 1")              T=semanal ;;
             *)                        T="${{ github.event.inputs.tipo }}" ;;
           esac
