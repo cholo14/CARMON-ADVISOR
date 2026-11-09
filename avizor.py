@@ -1,0 +1,128 @@
+"""
+Fetcher del AVIZOR — funding/OI/CVD/liquidaciones desde COINALYZE (fuente oficial).
+API v1 (base https://api.coinalyze.net/v1), auth cabecera api_key.
+
+9-nov-2026: CVD separado SPOT vs FUTUROS → veredicto de DIVERGENCIA (quién empuja).
+TF parametrizable por informe (semanal→1day, diario→4hour, 4h→1hour).
+⚠️ Los símbolos spot/coin/stable de Coinalyze se verifican en el 1er run real;
+todo degrada a "s/d" sin romper el job.
+"""
+from __future__ import annotations
+import os
+import time
+import requests
+
+BASE = "https://api.coinalyze.net/v1"
+SYMBOL = "BTCUSDT_PERP.A"                 # perp stablecoin agregado (futuros)
+SYM_SPOT = "BTCUSDT.A"                    # spot agregado (⚠️ verificar en vivo)
+F_NEUTRAL = 0.0001
+F_LIGERO = 0.0003
+# TF del avizor según el informe (un escalón por debajo de la ficha)
+TF_POR_INFORME = {"semanal": "1day", "diario": "4hour", "pulso_4h": "1hour"}
+VENTANA = {"1hour": 24 * 3600, "4hour": 4 * 24 * 3600, "1day": 14 * 24 * 3600}
+
+
+def _get(path: str, params: dict):
+    key = os.getenv("COINALYZE_API_KEY")
+    if not key:
+        raise RuntimeError("falta COINALYZE_API_KEY")
+    r = requests.get(f"{BASE}{path}", params=params, headers={"api_key": key}, timeout=20)
+    r.raise_for_status()
+    return r.json()
+
+
+def _ult_history(resp) -> list[dict]:
+    if isinstance(resp, list) and resp and isinstance(resp[0], dict):
+        return resp[0].get("history", resp[0].get("data", []))
+    if isinstance(resp, dict):
+        return resp.get("history", resp.get("data", []))
+    return []
+
+
+def _valor_actual(resp):
+    if isinstance(resp, list) and resp:
+        it = resp[0]
+        return float(it.get("value")) if "value" in it else None
+    return None
+
+
+def _lectura_funding(f: float):
+    a = abs(f)
+    et = "neutral" if a < F_NEUTRAL else ("ligero" if a < F_LIGERO else "cargado")
+    return et, ("largos pagan" if f > 0 else "cortos pagan")
+
+
+def _cvd(symbol: str, interval: str, desde: int, ahora: int):
+    """CVD acumulado (delta compra-venta) de un símbolo en la ventana. None si falla."""
+    try:
+        oh = _ult_history(_get("/ohlcv-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora}))
+        if not oh:
+            return None, None
+        cvd = sum(2 * float(c.get("bv", 0)) - float(c.get("v", 0)) for c in oh)
+        precio_chg = (float(oh[-1]["c"]) / float(oh[0]["c"]) - 1) if "c" in oh[0] else None
+        return cvd, precio_chg
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def _signo(x):
+    return 0 if not isinstance(x, (int, float)) or abs(x) < 1e-9 else (1 if x > 0 else -1)
+
+
+def _divergencia(cvd_spot, cvd_futs, precio_chg):
+    """Veredicto de la situación actual: quién empuja + si hay divergencia spot↔futuros."""
+    sf = _signo(cvd_futs)
+    ss = _signo(cvd_spot)
+    if cvd_futs is None and cvd_spot is None:
+        return "s/d"
+    if cvd_spot is None:  # solo futuros
+        d = "compra" if sf > 0 else "venta" if sf < 0 else "plano"
+        return f"solo futuros (s/d spot): presión de {d} en perpetuos"
+    if ss == sf and ss != 0:
+        d = "compradora" if ss > 0 else "vendedora"
+        return f"spot y futuros ALINEADOS ({d}) → movimiento real, sin divergencia"
+    # direcciones distintas = divergencia
+    quien = "spot compra pero futuros venden" if ss > 0 else "futuros compran pero spot vende"
+    manda = "los derivados mandan" if abs(cvd_futs or 0) >= abs(cvd_spot or 0) else "el contado manda"
+    ctx = ""
+    if isinstance(precio_chg, (int, float)):
+        ctx = f" (precio {precio_chg*100:+.1f}%)"
+    return f"DIVERGENCIA{ctx}: {quien} → {manda}"
+
+
+def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = None) -> dict:
+    if not os.getenv("COINALYZE_API_KEY"):
+        return {"_pendiente": True, "_motivo": "falta COINALYZE_API_KEY"}
+    interval = interval or TF_POR_INFORME.get(informe, "1hour")
+    ahora = int(time.time()); desde = ahora - VENTANA.get(interval, 24 * 3600)
+
+    funding = _valor_actual(_get("/funding-rate", {"symbols": symbol}))
+    oi_now = _valor_actual(_get("/open-interest", {"symbols": symbol, "convert_to_usd": "true"}))
+    oi_hist = _ult_history(_get("/open-interest-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}))
+    oi_prev = float(oi_hist[0]["c"]) if oi_hist and "c" in oi_hist[0] else None
+    oi_chg = (oi_now / oi_prev - 1) if (oi_now and oi_prev) else None
+
+    cvd_futs, precio_chg = _cvd(symbol, interval, desde, ahora)
+    cvd_spot, _ = _cvd(SYM_SPOT, interval, desde, ahora)
+    cvd = cvd_futs if cvd_futs is not None else None  # compat
+    divergencia = _divergencia(cvd_spot, cvd_futs, precio_chg)
+
+    liq = _ult_history(_get("/liquidation-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}))
+    liq_long = sum(float(x.get("l", 0)) for x in liq) if liq else None
+    liq_short = sum(float(x.get("s", 0)) for x in liq) if liq else None
+
+    votos = 0
+    if funding is not None:
+        votos += 1 if funding > F_NEUTRAL else (-1 if funding < -F_NEUTRAL else 0)
+    if oi_chg is not None:
+        votos += 1 if oi_chg > 0.01 else (-1 if oi_chg < -0.01 else 0)
+    if cvd_futs is not None:
+        votos += 1 if cvd_futs > 0 else (-1 if cvd_futs < 0 else 0)
+    sesgo = "alcista" if votos >= 2 else ("bajista" if votos <= -2 else "neutral")
+    fet, fsigno = _lectura_funding(funding) if funding is not None else ("—", "—")
+    return {"funding": funding, "funding_lectura": fet, "funding_signo": fsigno,
+            "oi_usd": oi_now, "oi_chg_24h": oi_chg,
+            "cvd_24h": cvd, "cvd_spot": cvd_spot, "cvd_futs": cvd_futs,
+            "cvd_divergencia": divergencia, "precio_chg": precio_chg,
+            "liq_long_24h": liq_long, "liq_short_24h": liq_short,
+            "sesgo": sesgo, "tf": interval, "_fuente": "Coinalyze"}
