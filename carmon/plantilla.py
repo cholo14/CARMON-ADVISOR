@@ -28,6 +28,11 @@ def _pct(v, signo=True):
     return f"{v*100:+.2f}%" if signo else f"{v*100:.2f}%"
 
 
+def _r(v, d=3):
+    """Redondea un número para mostrarlo; 's/d' si no es numérico."""
+    return f"{v:.{d}f}" if isinstance(v, (int, float)) else "s/d"
+
+
 def _precio(snap):
     return _b(snap, "medias").get("precio")
 
@@ -231,13 +236,13 @@ Dominancia BTC {dom.get('btc_d','s/d')}% · USDT {dom.get('usdt_d','s/d')}% · {
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain
 
-LTH SOPR (7D): **{oc.get('lth_sopr_7d','s/d')}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**.
+LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**.
 
 > **Lectura:** el **coste STH** es la invalidación (manos cortas en pérdidas si se pierde con fuerza); el **coste LTH** es el suelo de holders. SOPR<1 = los holders NO venden en pérdidas.
 
 ## ⚖️ Flujos ETF
 
-Neto del día: **{etf.get('neto_dia','s/d')}** M$ · 5 días: {etf.get('neto_5d','s/d')} M$.
+Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto_5d'), 1)} M$.
 
 > **Lectura:** entradas = demanda institucional; salidas sostenidas = dinero cauto.
 
@@ -289,14 +294,14 @@ BTC **{precio}** · **{estado}** ({n}/6).
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain de fondo
 
-LTH SOPR (7D) {oc.get('lth_sopr_7d','s/d')} · Young MVRV {oc.get('young_mvrv_7d','s/d')} · Coste STH {sth} · Coste LTH {_dolar(oc.get('coste_lth'))}.
+LTH SOPR (7D) {_r(oc.get('lth_sopr_7d'))} · Young MVRV {_r(oc.get('young_mvrv_7d'))} · Coste STH {sth} · Coste LTH {_dolar(oc.get('coste_lth'))}.
 
 > **Lectura:** MVRV<1 y SOPR<1 = cohortes bajo coste medio y sin vender en pérdidas (frío, no caro). El **coste STH {sth}** es la bisagra entre corrección sana y deterioro.
 
 ## 🌐 Macro & intermercado
 
 {corr or 'Intermercado: s/d.'}
-Flujos ETF — neto 5 días: {etf.get('neto_5d','s/d')} M$.
+Flujos ETF — neto 5 días: {_r(etf.get('neto_5d'), 1)} M$.
 
 > **Lectura:** correlación alta con bolsa USA = si Wall Street corrige, BTC acompaña. ETF en salidas = sin viento de cola institucional.
 
