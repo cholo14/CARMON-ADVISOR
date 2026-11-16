@@ -59,18 +59,35 @@ def _stooq_cierres(sym: str):
     return out
 
 
+FRED_INDICE = {"sp500": "SP500", "nasdaq": "NASDAQCOM"}  # FRED tiene S&P y Nasdaq en diario
+
+
+def _fred_cierres(sid: str):
+    """Cierres diarios de un índice vía FRED (la fuente más fiable en GitHub)."""
+    out = []
+    for fecha, val in _fred_serie(sid):
+        try:
+            ts = int(dt.datetime.strptime(fecha, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+            out.append((ts, val))
+        except ValueError:
+            continue
+    return out
+
+
 def _indice_cierres(nombre: str, yahoo_sym: str):
-    """Cierres diarios de un índice: Yahoo primero, Stooq de respaldo. [] si ambos fallan."""
-    try:
-        v = _yahoo_cierres(yahoo_sym)
-        if v:
-            return v
-    except Exception:  # noqa: BLE001
-        pass
-    try:
-        return _stooq_cierres(STOOQ_SYMBOLS.get(nombre, ""))
-    except Exception:  # noqa: BLE001
-        return []
+    """Cierres diarios: Yahoo → Stooq → FRED (FRED es el que seguro funciona en GitHub)."""
+    for fuente in (
+        lambda: _yahoo_cierres(yahoo_sym),
+        lambda: _stooq_cierres(STOOQ_SYMBOLS.get(nombre, "")),
+        lambda: _fred_cierres(FRED_INDICE[nombre]) if nombre in FRED_INDICE else [],
+    ):
+        try:
+            v = fuente()
+            if v:
+                return v
+        except Exception:  # noqa: BLE001
+            continue
+    return []
 
 
 def fetch() -> dict:
