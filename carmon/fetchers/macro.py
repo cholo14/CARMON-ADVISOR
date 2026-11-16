@@ -1,15 +1,23 @@
-"""Fetcher MACRO — FRED SIN CLAVE (fredgraph CSV) + Yahoo (keyless)."""
+"""Fetcher MACRO — FRED SIN CLAVE (fredgraph CSV) + índices (Yahoo → respaldo Stooq).
+
+Yahoo bloquea a menudo las IPs de GitHub Actions → si falla, caemos a Stooq (CSV gratis).
+"""
 from __future__ import annotations
 import io
 import csv
+import datetime as dt
 import requests
 
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv"
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}"
-_UA = {"User-Agent": "Mozilla/5.0 (CARMON Advisor)"}
+STOOQ = "https://stooq.com/q/d/l/"
+# UA de navegador real (Yahoo rechaza UAs "raros")
+_UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"}
 SERIES_FRED = {"bono_10y": "DGS10", "vix": "VIXCLS", "dxy": "DTWEXBGS", "hy_oas": "BAMLH0A0HYM2",
                "wti": "DCOILWTICO", "gli_walcl": "WALCL", "gli_rrp": "RRPONTSYD", "gli_tga": "WTREGEN"}
 YAHOO_SYMBOLS = {"sp500": "^GSPC", "nasdaq": "^IXIC", "oro": "GC=F"}
+STOOQ_SYMBOLS = {"sp500": "^spx", "nasdaq": "^ndq", "oro": "xauusd"}
 
 
 def _fred_serie(sid: str, start: str = "2024-01-01"):
@@ -34,6 +42,37 @@ def _yahoo_cierres(symbol: str, rango: str = "1y"):
     return [(t * 1000, c) for t, c in zip(ts, cl) if c is not None]
 
 
+def _stooq_cierres(sym: str):
+    hoy = dt.date.today(); desde = hoy - dt.timedelta(days=400)
+    r = requests.get(STOOQ, params={"s": sym, "i": "d", "d1": desde.strftime("%Y%m%d"),
+                                    "d2": hoy.strftime("%Y%m%d")}, headers=_UA, timeout=20)
+    r.raise_for_status()
+    out = []
+    for fila in list(csv.reader(io.StringIO(r.text)))[1:]:  # Date,Open,High,Low,Close,Volume
+        if len(fila) < 5:
+            continue
+        try:
+            ts = int(dt.datetime.strptime(fila[0], "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp() * 1000)
+            out.append((ts, float(fila[4])))
+        except (ValueError, IndexError):
+            continue
+    return out
+
+
+def _indice_cierres(nombre: str, yahoo_sym: str):
+    """Cierres diarios de un índice: Yahoo primero, Stooq de respaldo. [] si ambos fallan."""
+    try:
+        v = _yahoo_cierres(yahoo_sym)
+        if v:
+            return v
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        return _stooq_cierres(STOOQ_SYMBOLS.get(nombre, ""))
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def fetch() -> dict:
     out = {"fred": {}, "yahoo": {}}
     for nombre, sid in SERIES_FRED.items():
@@ -45,5 +84,5 @@ def fetch() -> dict:
     except (KeyError, TypeError):
         out["gli_us_net"] = None
     for nombre, sym in YAHOO_SYMBOLS.items():
-        out["yahoo"][nombre] = _yahoo_cierres(sym)
+        out["yahoo"][nombre] = _indice_cierres(nombre, sym)
     return out

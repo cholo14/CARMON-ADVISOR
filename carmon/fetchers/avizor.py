@@ -52,6 +52,26 @@ def _lectura_funding(f: float):
     return et, ("largos pagan" if f > 0 else "cortos pagan")
 
 
+_SPOT_SYM = None  # cache del símbolo spot descubierto
+
+
+def _descubrir_spot():
+    """Descubre el símbolo spot de BTC en Coinalyze (prefiere Binance). '' si no hay."""
+    global _SPOT_SYM
+    if _SPOT_SYM is not None:
+        return _SPOT_SYM
+    try:
+        mkts = _get("/spot-markets", {})
+        cands = [m for m in (mkts or [])
+                 if m.get("base_asset") == "BTC" and m.get("quote_asset") in ("USDT", "USD")
+                 and m.get("has_buy_sell_data")]
+        cands.sort(key=lambda m: 0 if "binance" in str(m.get("exchange", "")).lower() else 1)
+        _SPOT_SYM = cands[0]["symbol"] if cands else ""
+    except Exception:  # noqa: BLE001
+        _SPOT_SYM = ""
+    return _SPOT_SYM
+
+
 def _cvd(symbol: str, interval: str, desde: int, ahora: int):
     """CVD acumulado (delta compra-venta) de un símbolo en la ventana. None si falla."""
     try:
@@ -106,7 +126,8 @@ def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = 
     oi_chg = (oi_now / oi_prev - 1) if (oi_now and oi_prev) else None
 
     cvd_futs, precio_chg = _cvd(symbol, interval, desde, ahora)
-    cvd_spot, _ = _cvd(SYM_SPOT, interval, desde, ahora)
+    spot_sym = _descubrir_spot()
+    cvd_spot, _ = _cvd(spot_sym, interval, desde, ahora) if spot_sym else (None, None)
     cvd = cvd_futs if cvd_futs is not None else None  # compat
     divergencia = _divergencia(cvd_spot, cvd_futs, precio_chg)
 
