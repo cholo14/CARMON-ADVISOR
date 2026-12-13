@@ -8,8 +8,15 @@ def _ret(s: pd.Series) -> pd.Series:
     return s.pct_change().dropna()
 
 
+def _por_dia(s: pd.Series) -> pd.Series:
+    """Normaliza el índice a fecha (00:00) y deja un valor por día → alinea fuentes distintas."""
+    s = s.copy()
+    s.index = pd.to_datetime(s.index).normalize()
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
 def correlacion(btc: pd.Series, indice: pd.Series, ventana: int = 20):
-    al = pd.concat([_ret(btc), _ret(indice)], axis=1, join="inner").dropna()
+    al = pd.concat([_ret(_por_dia(btc)), _ret(_por_dia(indice))], axis=1, join="inner").dropna()
     if len(al) < ventana:
         return None
     al = al.iloc[-ventana:]
