@@ -31,6 +31,14 @@ def _get(path: str, params: dict):
     return r.json()
 
 
+def _safe(path: str, params: dict, default=None):
+    """_get que NO rompe: si una llamada falla (rate-limit 429, etc.) devuelve default."""
+    try:
+        return _get(path, params)
+    except Exception:  # noqa: BLE001
+        return default
+
+
 def _ult_history(resp) -> list[dict]:
     if isinstance(resp, list) and resp and isinstance(resp[0], dict):
         return resp[0].get("history", resp[0].get("data", []))
@@ -116,12 +124,13 @@ def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = 
     interval = interval or TF_POR_INFORME.get(informe, "1hour")
     ahora = int(time.time()); desde = ahora - VENTANA.get(interval, 24 * 3600)
 
-    funding = _valor_actual(_get("/funding-rate", {"symbols": symbol}))
+    # cada llamada va blindada (_safe): un fallo puntual (rate-limit) no tumba el bloque entero.
+    funding = _valor_actual(_safe("/funding-rate", {"symbols": symbol}))
     # Coinalyze devuelve el funding ya en % (p.ej. 0.01 = 0.01%/8h) → pasamos a fracción.
     if isinstance(funding, (int, float)):
         funding = funding / 100.0
-    oi_now = _valor_actual(_get("/open-interest", {"symbols": symbol, "convert_to_usd": "true"}))
-    oi_hist = _ult_history(_get("/open-interest-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}))
+    oi_now = _valor_actual(_safe("/open-interest", {"symbols": symbol, "convert_to_usd": "true"}))
+    oi_hist = _ult_history(_safe("/open-interest-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}, []))
     oi_prev = float(oi_hist[0]["c"]) if oi_hist and "c" in oi_hist[0] else None
     oi_chg = (oi_now / oi_prev - 1) if (oi_now and oi_prev) else None
 
@@ -131,7 +140,7 @@ def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = 
     cvd = cvd_futs if cvd_futs is not None else None  # compat
     divergencia = _divergencia(cvd_spot, cvd_futs, precio_chg)
 
-    liq = _ult_history(_get("/liquidation-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}))
+    liq = _ult_history(_safe("/liquidation-history", {"symbols": symbol, "interval": interval, "from": desde, "to": ahora, "convert_to_usd": "true"}, []))
     liq_long = sum(float(x.get("l", 0)) for x in liq) if liq else None
     liq_short = sum(float(x.get("s", 0)) for x in liq) if liq else None
 
