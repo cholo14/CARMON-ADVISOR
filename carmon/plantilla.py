@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from . import load_config
 from .indicadores import confluencia
+from .cache import leer, escribir
 
 
 def _b(snap, nombre) -> dict:
@@ -154,6 +155,66 @@ def _spot_tg(snap) -> str:
     return ("🟢 Spot DCA: " + " / ".join(_dolar(p) for p in z) + "\n") if z else ""
 
 
+# ───────────────────────── COMPRA SPOT (Koncorde) ─────────────────────────
+def _koncorde_spot(snap, bloque: str = "koncorde", tf: str = "diaria") -> str:
+    k = _b(snap, bloque)
+    if not k or not isinstance(k.get("media"), (int, float)):
+        return ""
+    estado = k.get("estado", "neutral")
+    form = f" *(vela {tf} en formación — se confirma al cierre)*" if k.get("en_formacion") else ""
+    verdes = k.get("ao_barras_verdes"); rojas = k.get("ao_barras_rojas"); umbral = k.get("ao_barras_umbral")
+    aviso_cruce = "⚠️ **Cruce HOY** (verde sobre la media). " if k.get("cruce_hoy") else ""
+    if estado == "compra":
+        señal = (f"🟢 **ENTRADA / COMPRA SPOT** — la verde cruza por encima de la media (sobre 0) **+ gatillo AO** "
+                 f"({'AO>0' if k.get('ao_alcista') else f'{verdes} barras verdes acercándose a 0'}).")
+    elif estado == "cruce_aviso":
+        señal = (f"{aviso_cruce}🟠 Setup armado (verde sobre la media) — **esperando gatillo AO**: "
+                 f"AO>0, o <0 con ≥{umbral} barras verdes seguidas (lleva {verdes}).")
+    elif estado == "venta":
+        señal = (f"🔴 **SALIDA / VENTA** — la verde cae por debajo de la media **+ AO en descenso** "
+                 f"({'AO<0' if not k.get('ao_alcista') else f'{rojas} barras rojas seguidas'}). Reducir/realizar.")
+    elif estado == "salida_aviso":
+        señal = ("🟠 La verde **cae por debajo de la media** — vigilar salida; el AO todavía no desciende con claridad.")
+    elif estado == "bajista_fuerte":
+        señal = "🔴 **BAJISTA FUERTE** — la montaña se ha hundido por debajo de 0."
+    elif estado == "debil":
+        señal = "🟠 Débil — la montaña está por debajo de 0; sin setup."
+    else:
+        señal = "⚪ Neutral — la media no está sobre la montaña; esperar cruce."
+    ao = k.get("ao")
+    ao_txt = (f"{_r(ao, 0)} ({'alcista' if k.get('ao_alcista') else 'bajista'}, "
+              f"{verdes}🟩 / {rojas}🟥 seguidas)" if isinstance(ao, (int, float)) else "s/d")
+    titulo = "Compra/Venta Spot (Koncorde)" if tf != "diaria" else "Compra Spot (Koncorde)"
+    return (
+        f"## 🟢 {titulo}\n\n"
+        "**Entrada:** la **verde (montaña) cruza por encima de la media** (línea), sobre 0 (*aviso*) **+ gatillo AO** "
+        "(AO>0, o <0 con varias barras verdes acercándose a 0). "
+        "**Salida:** la verde cae por debajo de la media **+ AO en descenso**. Montaña bajo 0 = bajista fuerte.\n\n"
+        "| Koncorde | Valor |\n|---|---|\n"
+        f"| Montaña ({k.get('montana_col','verde')}) | {_r(k.get('montana'), 2)} |\n"
+        f"| Media (línea verde) | {_r(k.get('media'), 2)} |\n"
+        f"| Manos fuertes (azul) | {_r(k.get('azul'), 2)} |\n"
+        f"| AO (gatillo) | {ao_txt} |\n"
+        f"\n> {señal}{form}\n"
+    )
+
+
+def _koncorde_tg(snap, bloque: str = "koncorde") -> str:
+    k = _b(snap, bloque)
+    if not k or not k.get("estado"):
+        return ""
+    e = k.get("estado")
+    if e == "compra":
+        return "🟢 Koncorde: **ENTRADA SPOT** (cruce media/montaña + gatillo AO).\n"
+    if e == "venta":
+        return "🔴 Koncorde: **SALIDA** (media sale de la montaña + AO en descenso).\n"
+    if k.get("cruce_hoy"):
+        return "⚠️ Koncorde: **cruce media/montaña HOY** — setup armado, esperando gatillo AO.\n"
+    if e == "bajista_fuerte":
+        return "🔴 Koncorde: montaña bajo 0 (bajista fuerte).\n"
+    return ""
+
+
 # ───────────────────────── NIVELES REF ─────────────────────────
 def _niveles_md(snap) -> str:
     nr = load_config().get("niveles_ref", {})
@@ -188,13 +249,195 @@ def _que_es_regimen(estado) -> str:
             "= fondo débil; **TRANSICIÓN** = en medio.")
 
 
+# ───────────────── BLOQUES NUEVOS (Telegram): Qué hago · Qué cambió · Capas ─────
+def _que_hago(snap) -> str:
+    """Titular accionable, derivado del régimen."""
+    estado, _ = _estado(snap)
+    return {"EXPANSIÓN": "🟢 Acumular en soporte, no perseguir",
+            "CONTRACCIÓN": "🔴 Defensivos — preservar liquidez, nada de perseguir"}.get(
+                estado, "🟠 Prudencia, esperar confirmación")
+
+
+def _capas_tg(snap) -> str:
+    """Semáforo de coherencia entre capas: técnico · avizor · on-chain · macro."""
+    fic = _b(snap, "ficha"); av = _b(snap, "avizor"); etf = _b(snap, "etf"); m = _b(snap, "medias")
+    precio = m.get("precio"); cfg = load_config().get("niveles_ref", {})
+    dot = {"a": "🟢", "b": "🔴", "n": "🟠"}
+    x = fic.get("sesgo", {}).get("x") if fic.get("sesgo") else None
+    tec = "a" if isinstance(x, int) and x >= 3 else "b" if isinstance(x, int) and x <= 1 else "n"
+    s = (av.get("sesgo") or "").lower()
+    avz = "a" if "alc" in s else "b" if "baj" in s else "n"
+    sth, lth = cfg.get("coste_sth"), cfg.get("coste_lth")
+    oc = ("a" if precio >= sth else "n" if precio >= lth else "b") if (isinstance(precio, (int, float)) and sth and lth) else "n"
+    e = etf.get("neto_5d")
+    mac = "a" if isinstance(e, (int, float)) and e > 0 else "b" if isinstance(e, (int, float)) and e < 0 else "n"
+    estados = [tec, avz, oc, mac]
+    na, nb = estados.count("a"), estados.count("b")
+    overall = "mayoría alcista" if na > nb else "mayoría bajista" if nb > na else "dividido"
+    return (f"📊 **Capas:** técnico {dot[tec]} / avizor {dot[avz]} / on-chain {dot[oc]} / "
+            f"macro {dot[mac]} → **{overall}**")
+
+
+def _cambios_tg(snap, tipo) -> str:
+    """Delta vs el informe anterior del mismo tipo (guardado en caché)."""
+    cfg = load_config().get("niveles_ref", {})
+    m = _b(snap, "medias"); reg = _b(snap, "regimen"); av = _b(snap, "avizor")
+    etf = _b(snap, "etf"); konc = _b(snap, "koncorde")
+    precio = m.get("precio")
+    e5 = etf.get("neto_5d")
+    actual = {"precio": precio, "regimen": reg.get("estado"), "sesgo_avizor": av.get("sesgo"),
+              "funding_lectura": av.get("funding_lectura"), "koncorde": konc.get("estado"),
+              "etf5": (1 if isinstance(e5, (int, float)) and e5 > 0 else -1 if isinstance(e5, (int, float)) and e5 < 0 else 0)}
+    ent = leer(f"prev_informe_{tipo}")
+    prev = ent.get("data") if ent else None
+    escribir(f"prev_informe_{tipo}", actual)
+    if not prev:
+        return ""
+    ch = []
+    if prev.get("regimen") and actual["regimen"] and prev["regimen"] != actual["regimen"]:
+        ch.append(f"régimen {prev['regimen']}→{actual['regimen']}")
+    if prev.get("sesgo_avizor") and actual["sesgo_avizor"] and prev["sesgo_avizor"] != actual["sesgo_avizor"]:
+        ch.append(f"sesgo avizor {prev['sesgo_avizor']}→{actual['sesgo_avizor']}")
+    if actual["funding_lectura"] and prev.get("funding_lectura") != actual["funding_lectura"]:
+        ch.append(f"funding {actual['funding_lectura']}")
+    if isinstance(prev.get("precio"), (int, float)) and isinstance(precio, (int, float)):
+        for k, lab in [("coste_lth", "coste LTH"), ("coste_sth", "coste STH"), ("sma365", "SMA365"),
+                       ("breakeven_etf", "breakeven ETF"), ("open_anual", "open anual")]:
+            niv = cfg.get(k)
+            if not niv:
+                continue
+            if prev["precio"] >= niv > precio:
+                ch.append(f"perforado {lab} {_dolar(niv)}")
+            elif prev["precio"] < niv <= precio:
+                ch.append(f"recuperado {lab} {_dolar(niv)}")
+    if prev.get("etf5") != actual["etf5"]:
+        ch.append("ETF a entradas" if actual["etf5"] > 0 else "ETF a salidas" if actual["etf5"] < 0 else "")
+    if actual["koncorde"] in ("compra", "venta") and prev.get("koncorde") != actual["koncorde"]:
+        ch.append(f"Koncorde: {actual['koncorde']}")
+    ch = [c for c in ch if c]
+    return "🔀 **Cambió:** " + " · ".join(ch[:3]) if ch else "🔀 **Cambió:** sin cambios relevantes"
+
+
+def _niveles_dist_tg(snap) -> str:
+    """Soporte/resistencia más cercanos con distancia %."""
+    z = _b(snap, "confluencia").get("zonas"); precio = _precio(snap)
+    if not z or not isinstance(precio, (int, float)):
+        return ""
+    res = [x for x in z if x.get("rol") == "R"]; sop = [x for x in z if x.get("rol") == "S"]
+    partes = []
+    if sop:
+        sx = max(sop, key=lambda x: x["precio"]); partes.append(f"soporte **{_dolar(sx['precio'])} ({(sx['precio']/precio-1)*100:+.1f}%)**")
+    if res:
+        rx = min(res, key=lambda x: x["precio"]); partes.append(f"resistencia **{_dolar(rx['precio'])} ({(rx['precio']/precio-1)*100:+.1f}%)**")
+    return "🎯 " + " · ".join(partes) if partes else ""
+
+
+def _onchain_tg(snap) -> str:
+    oc = _b(snap, "onchain")
+    return f"⛓️ Coste STH {_dolar(oc.get('coste_sth'))} · LTH {_dolar(oc.get('coste_lth'))} · SOPR {_r(oc.get('lth_sopr_7d'))}"
+
+
+def _macro_tg(snap) -> str:
+    inter = _b(snap, "intermercado"); etf = _b(snap, "etf"); partes = []
+    c = inter.get("sp500_20d")
+    if c and isinstance(c.get("correlacion"), (int, float)):
+        partes.append(f"corr S&P {c['correlacion']:.2f}")
+    e = etf.get("neto_5d")
+    if isinstance(e, (int, float)):
+        partes.append(f"ETF 5d {e:+.0f}M")
+    return "🌐 " + " · ".join(partes) if partes else ""
+
+
+def _unir(*lineas) -> str:
+    return "\n".join(l for l in lineas if l)
+
+
+def _cabecera_md(snap, cambios, titular) -> str:
+    """Cabecera accionable del PDF (espeja el Telegram): Qué hago · Qué cambió · Capas."""
+    return _unir(f"🧭 **{titular}:** {_que_hago(snap)}", cambios, _capas_tg(snap))
+
+
+# ───────────────── CAPA MOLINA (flujo & posicionamiento) ─────────────────
+def _dot(sesgo) -> str:
+    return {"alcista": "🟢", "bajista": "🔴"}.get(sesgo, "🟠")
+
+
+def _molina_filas(snap) -> list[str]:
+    """Filas disponibles de la capa Molina (se autoexpande según haya datos)."""
+    av = _b(snap, "avizor"); se = _b(snap, "sentimiento"); oc = _b(snap, "onchain")
+    opc = _b(snap, "opciones")
+    f = []
+    if isinstance(av.get("lsr"), (int, float)):
+        f.append(f"| **Ratio L/S cuentas** | {_r(av['lsr'], 2)} · {av.get('lsr_lectura','—')} ({av.get('lsr_tend','—')}) | {_dot(av.get('lsr_sesgo'))} |")
+    if isinstance(se.get("fng"), (int, float)):
+        f.append(f"| **Fear & Greed** | {se['fng']} · {se.get('clasif','')} | {_dot(se.get('contrarian'))} |")
+    mv = oc.get("young_mvrv_7d")
+    if isinstance(mv, (int, float)):
+        ses = "alcista" if mv < 1 else "bajista" if mv > 1.5 else "neutral"
+        f.append(f"| **MVRV (joven)** | {_r(mv, 2)} ({'<1 infravalorado' if mv < 1 else 'sobre coste'}) | {_dot(ses)} |")
+    if isinstance(opc.get("max_pain"), (int, float)):
+        pc = opc.get("pc_ratio"); pc_s = f" · P/C {pc}" if isinstance(pc, (int, float)) else ""
+        muro = f" · colchón puts {_dolar(opc['put_wall'])}" if isinstance(opc.get("put_wall"), (int, float)) else ""
+        f.append(f"| **Opciones (Deribit)** | max pain {_dolar(opc['max_pain'])}{pc_s}{muro} | {_dot(opc.get('sesgo'))} |")
+    if isinstance((_b(snap, 'intermercado').get('oro_btc') or {}).get('tend'), str):
+        ob = _b(snap, "intermercado")["oro_btc"]
+        f.append(f"| **Reloj oro/BTC** | {ob.get('tend')} | {_dot(ob.get('sesgo'))} |")
+    return f
+
+
+def _molina_veredicto(snap) -> str:
+    av = _b(snap, "avizor"); se = _b(snap, "sentimiento"); oc = _b(snap, "onchain")
+    mv = oc.get("young_mvrv_7d")
+    ciclo_alc = (isinstance(mv, (int, float)) and mv < 1) or se.get("contrarian") == "alcista"
+    ciclo_baj = (isinstance(mv, (int, float)) and mv > 1.5) or se.get("contrarian") == "bajista"
+    flujo_alc = av.get("lsr_sesgo") == "alcista"
+    flujo_baj = av.get("lsr_sesgo") == "bajista"
+    if ciclo_alc and flujo_alc:
+        return "**ciclo y flujo alineados al alza** → la estructura propone y el flujo acompaña: acumular en soporte."
+    if ciclo_alc and flujo_baj:
+        return "el **ciclo propone acumular** (barato/miedo) pero el **flujo aún NO dispone** (masa larga): por tramos, sin perseguir; esperar que el ratio se enfríe + absorción en CVD."
+    if ciclo_baj and flujo_baj:
+        return "**ciclo y flujo bajistas** → ni estructura ni flujo acompañan: defensivos, nada de cuchillos."
+    if ciclo_baj and flujo_alc:
+        return "**flujo mejora pero el ciclo sigue caro** → rebote posible, no suelo de fondo: solo swing, no acumulación de ciclo."
+    return "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
+
+
+def _molina_md(snap) -> str:
+    filas = _molina_filas(snap)
+    if not filas:
+        return ""
+    return ("## 🧩 Flujo & posicionamiento (Molina)\n\n"
+            "_\"la estructura propone, el flujo dispone\"_\n\n"
+            "| Capa | Lectura | Señal |\n|---|---|---|\n" + "\n".join(filas) +
+            f"\n\n> **Veredicto de flujo:** {_molina_veredicto(snap)}\n")
+
+
+def _molina_tg(snap) -> str:
+    av = _b(snap, "avizor"); se = _b(snap, "sentimiento"); oc = _b(snap, "onchain")
+    partes = []
+    if isinstance(av.get("lsr"), (int, float)):
+        partes.append(f"L/S {_r(av['lsr'], 1)} ({av.get('lsr_lectura')})")
+    if isinstance(se.get("fng"), (int, float)):
+        partes.append(f"F&G {se['fng']} ({se.get('clasif')})")
+    mv = oc.get("young_mvrv_7d")
+    if isinstance(mv, (int, float)):
+        partes.append(f"MVRV {_r(mv, 2)}")
+    if not partes:
+        return ""
+    return "🧩 **Flujo (Molina):** " + " · ".join(partes)
+
+
 # ───────────────────────── PULSO 4H ─────────────────────────
 def _pulso(snap) -> dict:
     m = _b(snap, "medias"); av = _b(snap, "avizor"); fic = _b(snap, "ficha")
     precio = _dolar(m.get("precio"))
     sx = f"{fic.get('sesgo',{}).get('x')}/4" if fic.get("sesgo") else "s/d"
     nc = fic.get("nivel_clave", {})
-    pdf = f"""## ⚡ Pulso 4H
+    camb = _cambios_tg(snap, "pulso_4h")   # se calcula UNA vez (escribe caché) y se reutiliza
+    pdf = f"""{_cabecera_md(snap, camb, "Qué hago")}
+
+## ⚡ Pulso 4H
 
 BTC **{precio}** · sesgo técnico de la ficha **{sx}** (cuántas señales alcistas de 4).
 
@@ -202,8 +445,15 @@ BTC **{precio}** · sesgo técnico de la ficha **{sx}** (cuántas señales alcis
 {_confluencia_md(snap)}
 ## 🧭 Lectura
 """ + "\n".join(f"- {b}" for b in _lectura_bullets(snap))
-    tg = (f"⚡ **CARMON · Pulso 4H**\nBTC **{precio}** · sesgo {sx}.\n{_avizor_linea(av)}\n"
-          f"{_confluencia_tg(snap)}Nivel clave: **{_dolar(nc.get('precio'))}**.")
+    tg = _unir(
+        f"⚡ **CARMON · Pulso 4H** — BTC **{precio}** · sesgo {sx}",
+        f"🧭 **Qué hago:** {_que_hago(snap)}",
+        camb,
+        _avizor_linea(av),
+        _niveles_dist_tg(snap) or (f"🎯 Nivel clave: **{_dolar(nc.get('precio'))}**" if nc.get("precio") else ""),
+        _capas_tg(snap),
+        "_Cero apalancamiento._",
+    )
     return {"pdf": pdf, "telegram": tg}
 
 
@@ -226,7 +476,10 @@ def _diario(snap) -> dict:
     m = _b(snap, "medias"); av = _b(snap, "avizor"); oc = _b(snap, "onchain")
     dom = _b(snap, "dominancias"); etf = _b(snap, "etf")
     estado, n = _estado(snap); precio = _dolar(m.get("precio"))
-    pdf = f"""## 📊 Mercado
+    camb = _cambios_tg(snap, "diario")   # se calcula UNA vez (escribe caché) y se reutiliza
+    pdf = f"""{_cabecera_md(snap, camb, "Qué hago hoy")}
+
+## 📊 Mercado
 
 BTC **{precio}** · {'sobre' if (m.get('sma365_dist') or 0) >= 0 else 'bajo'} SMA365 ({_pct(m.get('sma365_dist'))}) · {'sobre' if (m.get('sma90_dist') or 0) >= 0 else 'bajo'} SMA90 ({_pct(m.get('sma90_dist'))}).
 Dominancia BTC {dom.get('btc_d','s/d')}% · USDT {dom.get('usdt_d','s/d')}% · {dom.get('cuadrante','s/d')}.
@@ -247,6 +500,8 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
 > **Lectura:** entradas = demanda institucional; salidas sostenidas = dinero cauto.
 
 {_confluencia_md(snap)}
+{_koncorde_spot(snap)}
+{_molina_md(snap)}
 ## 🎯 Niveles de referencia
 
 {_niveles_md(snap)}
@@ -254,8 +509,17 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
 ## 🧭 Directriz
 
 {_directriz(snap)}"""
-    tg = (f"☀️ **CARMON · Diario** · {estado} ({n}/6)\nBTC **{precio}**.\n{_avizor_linea(av)}\n"
-          f"{_confluencia_tg(snap)}Cuadrante: {dom.get('cuadrante','s/d')}. Cero apalancamiento.")
+    tg = _unir(
+        f"☀️ **CARMON · Diario** — **{estado} ({n}/6)** · BTC **{precio}**",
+        f"🧭 **Qué hago hoy:** {_que_hago(snap)}",
+        camb,
+        _capas_tg(snap),
+        _avizor_linea(av),
+        _onchain_tg(snap),
+        _molina_tg(snap),
+        _niveles_dist_tg(snap),
+        "_Cero apalancamiento._",
+    )
     return {"pdf": pdf, "telegram": tg}
 
 
@@ -274,7 +538,10 @@ def _semanal(snap) -> dict:
     if inter.get("sp500_20d"):
         c = inter["sp500_20d"]; corr = f"Correlación BTC-S&P (20d): **{c.get('correlacion')}** ({c.get('lectura')})."
     sth = _dolar(oc.get("coste_sth"))
-    pdf = f"""## 🎯 Las 3 preguntas del inversor
+    camb = _cambios_tg(snap, "semanal")   # se calcula UNA vez (escribe caché) y se reutiliza
+    pdf = f"""{_cabecera_md(snap, camb, "Posicionamiento")}
+
+## 🎯 Las 3 preguntas del inversor
 
 | Pregunta | Respuesta | El número que la sostiene |
 |---|---|---|
@@ -306,6 +573,8 @@ Flujos ETF — neto 5 días: {_r(etf.get('neto_5d'), 1)} M$.
 > **Lectura:** correlación alta con bolsa USA = si Wall Street corrige, BTC acompaña. ETF en salidas = sin viento de cola institucional.
 
 {_confluencia_md(snap)}
+{_koncorde_spot(snap, "koncorde_1w", tf="semanal")}
+{_molina_md(snap)}
 ## 🎯 Arquitectura de precios
 
 {_niveles_md(snap)}
@@ -314,10 +583,18 @@ Flujos ETF — neto 5 días: {_r(etf.get('neto_5d'), 1)} M$.
 ## 🧭 Directriz
 
 {_directriz(snap)}"""
-    tg = (f"📅 **CARMON · Semanal** · {estado} ({n}/6)\nBTC **{precio}**.\n{_avizor_linea(av)}\n"
-          f"{_confluencia_tg(snap)}{_spot_tg(snap)}"
-          f"🎯 Coste STH {sth} (invalidación) · Coste LTH {_dolar(oc.get('coste_lth'))}.\n"
-          f"🧭 {_directriz(snap).replace('**','')}")
+    tg = _unir(
+        f"📅 **CARMON · Semanal** — **{estado} ({n}/6)** · BTC **{precio}**",
+        f"🧭 **Posicionamiento:** {_que_hago(snap)}",
+        camb,
+        _capas_tg(snap),
+        f"🧭 Régimen {n}/6 · precio {_pct(m.get('sma365_dist'))} vs SMA365",
+        _onchain_tg(snap),
+        _macro_tg(snap),
+        _molina_tg(snap),
+        _spot_tg(snap).strip(),
+        _niveles_dist_tg(snap),
+    )
     return {"pdf": pdf, "telegram": tg}
 
 

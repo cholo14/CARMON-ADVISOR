@@ -15,12 +15,12 @@ import datetime as dt
 from . import DATA
 from .run_fetch import recoger
 from .fetchers import precio
-from . import ficha, redactor, plantilla, pdf
+from . import ficha, redactor, plantilla, pdf, escaner
 from .indicadores import confluencia
 from .run_alertas import ciclo as ciclo_alertas
 from .notificador import telegram
 
-TIPOS = ("pulso_4h", "diario", "semanal", "alertas")
+TIPOS = ("pulso_4h", "diario", "semanal", "alertas", "escaner")
 
 # Ficha = TF del informe (metodología 9-nov): 4H→4h · Diario→1d · Semanal→1w.
 TF_FICHA = {"pulso_4h": "4h", "diario": "1d", "semanal": "1w"}
@@ -76,6 +76,17 @@ def _redactar(snap: dict, tipo: str) -> dict:
     return plantilla.redactar(snap, tipo)
 
 
+def _escaner_koncorde() -> None:
+    """Escáner Koncorde (1D) de la watchlist → Telegram."""
+    print("· escaneando watchlist (Koncorde 1D) …")
+    try:
+        res = escaner.escanear(interval="1d")
+        telegram.enviar(escaner.mensaje_tg(res, interval="1d"))
+        print("✅ escáner enviado.")
+    except Exception as e:  # noqa: BLE001 — el escáner es complemento
+        print(f"  ⚠️  escáner Koncorde no enviado ({str(e)[:80]}).")
+
+
 def _informe(tipo: str) -> None:
     print(f"· recogiendo datos para {tipo} …")
     snap = recoger(informe=tipo)
@@ -123,6 +134,9 @@ def _informe(tipo: str) -> None:
         print(f"  ⚠️  PDF no generado ({str(e)[:80]}); el informe ya fue por texto + ficha.")
     print("✅ informe emitido.")
 
+    if tipo == "diario":   # el escáner Koncorde de la watchlist acompaña al diario
+        _escaner_koncorde()
+
 
 def main() -> None:
     tipo = sys.argv[1] if len(sys.argv) > 1 else "diario"
@@ -131,6 +145,8 @@ def main() -> None:
     if tipo == "alertas":
         print("· chequeo de alertas …")
         ciclo_alertas(recoger())
+    elif tipo == "escaner":
+        _escaner_koncorde()
     else:
         _informe(tipo)
 

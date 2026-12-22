@@ -12,9 +12,10 @@ import json
 
 from . import DATA, load_config
 from .cache import obtener
-from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez
+from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones
 from .indicadores import regimen as regimen_mod
 from .indicadores import intermercado as intermercado_mod
+from .indicadores import koncorde as koncorde_mod
 
 
 def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = None,
@@ -26,6 +27,23 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
     cierres = precio.cierres(velas)
     medias = regimen_mod._medias_pack(cierres)
     snap["bloques"]["medias"] = medias
+
+    try:
+        snap["bloques"]["koncorde"] = koncorde_mod.paquete(precio.a_dataframe(velas))
+    except Exception as e:  # noqa: BLE001
+        snap["bloques"]["koncorde"] = {"_error": str(e)[:120]}
+
+    try:
+        velas_1w = obtener("precio_btc_1w", "lento", lambda: precio.fetch(interval="1w"), forzar=forzar)
+        snap["bloques"]["koncorde_1w"] = koncorde_mod.paquete(precio.a_dataframe(velas_1w))
+    except Exception as e:  # noqa: BLE001
+        snap["bloques"]["koncorde_1w"] = {"_error": str(e)[:120]}
+
+    try:   # Capa Molina: opciones Deribit (max pain / put-call / muros)
+        snap["bloques"]["opciones"] = obtener("opciones", "medio",
+                                              lambda: opciones.fetch(precio_actual=medias["precio"]), forzar=forzar)
+    except Exception as e:  # noqa: BLE001
+        snap["bloques"]["opciones"] = {"_error": str(e)[:120]}
 
     if onchain_manual:
         oc = onchain.manual(*onchain_manual)
@@ -39,7 +57,8 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
     snap["bloques"]["regimen"] = regimen_mod.evaluar(medias, oc.get("young_mvrv_7d"), oc.get("lth_sopr_7d"))
 
     for nombre, mod, vel in [("avizor", avizor, "rapido"), ("etf", etf, "lento"), ("macro", macro, "medio"),
-                             ("dominancias", dominancias, "medio"), ("liquidez", liquidez, "rapido")]:
+                             ("dominancias", dominancias, "medio"), ("liquidez", liquidez, "rapido"),
+                             ("sentimiento", sentimiento, "medio")]:
         try:
             fn = (lambda: avizor.fetch(informe=informe)) if nombre == "avizor" else mod.fetch
             snap["bloques"][nombre] = obtener(nombre, vel, fn, forzar=forzar)
@@ -53,7 +72,11 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
             if not pares:
                 return None
             return pd.Series([p[1] for p in pares], index=pd.to_datetime([p[0] for p in pares], unit="ms"))
-        snap["bloques"]["intermercado"] = intermercado_mod.paquete(cierres, sp500=_s(yh.get("sp500")), nasdaq=_s(yh.get("nasdaq")))
+        inter = intermercado_mod.paquete(cierres, sp500=_s(yh.get("sp500")), nasdaq=_s(yh.get("nasdaq")))
+        rb = intermercado_mod.reloj_oro_btc(cierres, _s(yh.get("oro")))   # capa Molina
+        if rb:
+            inter["oro_btc"] = rb
+        snap["bloques"]["intermercado"] = inter
     except Exception as e:  # noqa: BLE001
         snap["bloques"]["intermercado"] = {"_error": str(e)[:120]}
 
