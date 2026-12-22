@@ -34,6 +34,14 @@ def _r(v, d=3):
     return f"{v:.{d}f}" if isinstance(v, (int, float)) else "s/d"
 
 
+def _dom(v):
+    """Dominancia a 1 decimal (acepta número o cadena); 's/d' si no es numérico."""
+    try:
+        return f"{float(v):.1f}"
+    except (TypeError, ValueError):
+        return "s/d"
+
+
 def _precio(snap):
     return _b(snap, "medias").get("precio")
 
@@ -685,7 +693,7 @@ def _diario(snap) -> dict:
 ## 📊 Mercado
 
 BTC **{precio}** · {'sobre' if (m.get('sma365_dist') or 0) >= 0 else 'bajo'} SMA365 ({_pct(m.get('sma365_dist'))}) · {'sobre' if (m.get('sma90_dist') or 0) >= 0 else 'bajo'} SMA90 ({_pct(m.get('sma90_dist'))}).
-Dominancia BTC {dom.get('btc_d','s/d')}% · USDT {dom.get('usdt_d','s/d')}% · {dom.get('cuadrante','s/d')}.
+Dominancia BTC {_dom(dom.get('btc_d'))}% · USDT {_dom(dom.get('usdt_d'))}% · {dom.get('cuadrante','s/d')}.
 
 > **Lectura:** régimen **{estado}** ({n}/6). {_que_es_regimen(estado)}
 {_reloj_md(snap)}
@@ -693,7 +701,7 @@ Dominancia BTC {dom.get('btc_d','s/d')}% · USDT {dom.get('usdt_d','s/d')}% · {
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain
 
-LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Young MVRV **{_r(oc.get('young_mvrv_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**.{_fng_frag(snap)}
+LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Young MVRV **{_r(oc.get('young_mvrv_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**{_fng_frag(snap)}.
 
 > **Lectura:** el **coste STH** es la invalidación (manos cortas en pérdidas si se pierde con fuerza); el **coste LTH** es el suelo de holders. SOPR<1 = los holders NO venden en pérdidas.
 {_ciclo_flujo_md(snap)}
@@ -767,7 +775,7 @@ BTC **{precio}** · **{estado}** ({n}/6).
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain de fondo
 
-LTH SOPR (7D) {_r(oc.get('lth_sopr_7d'))} · Young MVRV {_r(oc.get('young_mvrv_7d'))} · Coste STH {sth} · Coste LTH {_dolar(oc.get('coste_lth'))}.{_fng_frag(snap)}
+LTH SOPR (7D) {_r(oc.get('lth_sopr_7d'))} · Young MVRV {_r(oc.get('young_mvrv_7d'))} · Coste STH {sth} · Coste LTH {_dolar(oc.get('coste_lth'))}{_fng_frag(snap)}.
 
 > **Lectura:** MVRV<1 y SOPR<1 = cohortes bajo coste medio y sin vender en pérdidas (frío, no caro). El **coste STH {sth}** es la bisagra entre corrección sana y deterioro.
 {_ciclo_flujo_md(snap)}
