@@ -1,71 +1,47 @@
 """
-ATAS (Binance) — COMPLEMENTO del bloque AVIZOR (no es la base).
+ATAS (Binance) vía COINALYZE — complemento del AVIZOR (no es la base).
 
-La base AVIZOR es Coinalyze (agregado de todos los exchanges): OI, FR, CVD spot,
-CVD futuros, liquidaciones + veredicto de divergencia spot↔futuros.
+CVD spot vs futuros de BTC en BINANCE (un solo exchange), para ver si coinciden
+o divergen sin ruido entre exchanges. AVIZOR (agregado, todos los exchanges)
+MANDA; ATAS solo confirma intradía y NO vota el sesgo.
 
-Esto replica el matiz de ATAS: CVD de UN SOLO exchange (Binance), spot vs futuros
-de BTCUSDT, para ver si coinciden o divergen SIN ruido entre exchanges.
+Por qué Coinalyze y no Binance directo: los runners de GitHub Actions están en
+EEUU y api.binance.com / fapi.binance.com bloquean IPs de EEUU (HTTP 451). El
+precio/MTF usa binance.vision (no geobloquea), pero para el desglose buy/sell
+del CVD usamos Coinalyze —que ya empleamos en el avizor— con sus símbolos
+por-exchange de Binance y el campo `bv` (buy volume): delta = 2·bv − v.
 
-Fuente GRATIS: velas de Binance (spot api.binance.com, futuros fapi.binance.com).
-El campo taker-buy base volume (índice 9 de la vela) da el delta por barra:
-    delta_barra = 2 * takerBuyBase - volumen      (compra - venta)
-    CVD         = acumulado de los deltas
-⚠️ Es un CVD POR BARRA (proxy), no el tick real de ATAS. Para "coincide/diverge"
-   en 1H y diario va sobrado; no es idéntico al pixel de ATAS.
-
-22-dic-2026: Binance está bloqueado en el sandbox de pruebas; en GitHub Actions
-   sí se alcanza. Si falla, devuelve _pendiente sin romper el informe.
+Reutiliza el motor probado del avizor (_get, _cvd, _descubrir_spot) para no
+duplicar lógica ni fuentes.
 """
 from __future__ import annotations
-import os, urllib.request, json
+import os
+import time
 
-SPOT_URL = "https://api.binance.com/api/v3/klines"
-FUT_URL = "https://fapi.binance.com/fapi/v1/klines"
+from . import avizor
 
-# interval + nº de barras por tipo de informe (ventana de lectura)
-_VENTANA = {
-    "pulso": ("1h", 48),     # ~2 días de horario
-    "4h": ("1h", 48),
-    "horario": ("1h", 48),
-    "diario": ("1d", 30),    # ~1 mes de diario
-    "semanal": ("1d", 90),   # ~1 trimestre
-}
+_PERP_SYM = None  # cache del símbolo perp Binance descubierto
 
 
-def _klines(url: str, symbol: str, interval: str, limit: int):
-    """Velas de Binance. Lista de filas crudas o None si falla/bloqueado."""
+def _descubrir_perp_binance():
+    """Símbolo perp BTC/USDT de BINANCE en Coinalyze. '' si no hay."""
+    global _PERP_SYM
+    if _PERP_SYM is not None:
+        return _PERP_SYM
     try:
-        q = f"{url}?symbol={symbol}&interval={interval}&limit={limit}"
-        req = urllib.request.Request(q, headers={"User-Agent": "carmon/1.0"})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return json.loads(r.read().decode())
-    except Exception:
-        return None
-
-
-def _cvd(filas):
-    """(cvd_neto_ventana, pendiente_signo) a partir de velas de Binance.
-    Fila Binance: [0]openTime [5]volume [9]takerBuyBase. delta = 2*tbb - vol."""
-    if not filas:
-        return None, None
-    deltas = []
-    for f in filas:
-        try:
-            vol = float(f[5]); tbb = float(f[9])
-            deltas.append(2.0 * tbb - vol)
-        except Exception:
-            continue
-    if not deltas:
-        return None, None
-    neto = sum(deltas)
-    # pendiente reciente: signo del delta de la última barra cerrada
-    ult = deltas[-1]
-    return neto, (1 if ult > 0 else (-1 if ult < 0 else 0))
+        mkts = avizor._get("/future-markets", {})
+        cands = [m for m in (mkts or [])
+                 if m.get("base_asset") == "BTC" and m.get("quote_asset") in ("USDT", "USD")
+                 and m.get("is_perpetual") and m.get("has_buy_sell_data")
+                 and "binance" in str(m.get("exchange", "")).lower()]
+        _PERP_SYM = cands[0]["symbol"] if cands else ""
+    except Exception:  # noqa: BLE001
+        _PERP_SYM = ""
+    return _PERP_SYM
 
 
 def _signo(x):
-    return 0 if x is None else (1 if x > 0 else (-1 if x < 0 else 0))
+    return 0 if not isinstance(x, (int, float)) else (1 if x > 0 else (-1 if x < 0 else 0))
 
 
 def _veredicto(spot, futs):
@@ -82,7 +58,7 @@ def _veredicto(spot, futs):
     if ss == sf and ss != 0:
         d = "al alza" if ss > 0 else "a la baja"
         return (f"spot y futuros Binance COINCIDEN {d} → "
-                f"{'compra' if ss>0 else 'venta'} real en Binance"), "coinciden"
+                f"{'compra' if ss > 0 else 'venta'} real en Binance"), "coinciden"
     if ss != sf and ss != 0 and sf != 0:
         quien = ("spot compra pero futuros venden" if ss > 0
                  else "futuros compran pero spot vende")
@@ -92,24 +68,25 @@ def _veredicto(spot, futs):
 
 
 def fetch(informe: str = "diario") -> dict:
-    """CVD Binance spot vs futuros (complemento ATAS del AVIZOR)."""
-    interval, limit = _VENTANA.get(informe, ("1d", 30))
-    spot_raw = _klines(SPOT_URL, "BTCUSDT", interval, limit)
-    fut_raw = _klines(FUT_URL, "BTCUSDT", interval, limit)
-    if spot_raw is None and fut_raw is None:
-        return {"_pendiente": True, "_motivo": "Binance no alcanzable (¿bloqueado?)",
-                "_fuente": "ATAS/Binance"}
-    cvd_spot, p_spot = _cvd(spot_raw)
-    cvd_futs, p_futs = _cvd(fut_raw)
+    if not os.getenv("COINALYZE_API_KEY"):
+        return {"_pendiente": True, "_motivo": "falta COINALYZE_API_KEY", "_fuente": "ATAS/Binance"}
+    interval = avizor.TF_POR_INFORME.get(informe, "1hour")
+    ahora = int(time.time())
+    desde = ahora - avizor.VENTANA.get(interval, 24 * 3600)
+
+    spot_sym = avizor._descubrir_spot()          # ya prefiere Binance
+    perp_sym = _descubrir_perp_binance()
+    cvd_spot, _ = avizor._cvd(spot_sym, interval, desde, ahora) if spot_sym else (None, None)
+    cvd_futs, _ = avizor._cvd(perp_sym, interval, desde, ahora) if perp_sym else (None, None)
+
+    if cvd_spot is None and cvd_futs is None:
+        return {"_pendiente": True, "_motivo": "Binance s/d en Coinalyze", "_fuente": "ATAS/Binance"}
     texto, estado = _veredicto(cvd_spot, cvd_futs)
     return {
         "cvd_spot_bnc": cvd_spot,
         "cvd_futs_bnc": cvd_futs,
-        "pend_spot": p_spot,
-        "pend_futs": p_futs,
         "veredicto": texto,
         "estado": estado,            # coinciden / divergen / neutral / parcial / s/d
-        "ventana": f"{limit}×{interval}",
         "tf": interval,
-        "_fuente": "ATAS/Binance (taker-buy klines, proxy por barra)",
+        "_fuente": "ATAS/Binance (Coinalyze, buy/sell vol)",
     }
