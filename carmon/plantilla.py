@@ -72,7 +72,7 @@ def _avizor_bloque(snap) -> str:
         liqs = f"L {_dolar(ll)} · S {_dolar(ls)} → {lado}"
     else:
         liqs = "s/d"
-    return (
+    base = (
         "## 💸 Derivados — avizor (Coinalyze)\n\n"
         "Se lee como un **TODO** (un puzzle). Lectura del momento:\n\n"
         "| Dato | Valor | Lectura ahora |\n|---|---|---|\n"
@@ -84,6 +84,9 @@ def _avizor_bloque(snap) -> str:
         f"**¿Quién empuja?** {diverg}. "
         "La divergencia CVD se lee junto al OI — son lo que el gráfico NO muestra.\n"
     )
+    # ATAS (Binance, 1 exchange) + piezas Molina de derivados (L/S, opciones)
+    extra = _atas_md(snap) + _lsr_md(snap) + _opciones_md(snap)
+    return base + extra
 
 
 def _avizor_linea(av) -> str:
@@ -95,7 +98,85 @@ def _avizor_linea(av) -> str:
     oi_s = f" · OI {oi*100:+.1f}%" if isinstance(oi, (int, float)) else ""
     dv = av.get("cvd_divergencia")
     dv_s = f"\n{dv}" if dv and dv != "s/d" else ""
-    return f"💸 Funding **{f*100:.3f}%/8h** ({lect}){oi_s} · sesgo **{sesgo}**.{dv_s}"
+    lsr = av.get("lsr")
+    ls_s = f" · L/S {_r(lsr, 1)}" if isinstance(lsr, (int, float)) else ""
+    return f"💸 Funding **{f*100:.3f}%/8h** ({lect}){oi_s} · sesgo **{sesgo}**{ls_s}.{dv_s}"
+
+
+# ───────────────── ATAS (Binance) — complemento del avizor ─────────────────
+def _atas_md(snap) -> str:
+    at = _b(snap, "atas")
+    if not at or at.get("_pendiente") or not at.get("estado"):
+        return ""
+    return f"> └ **ATAS (Binance):** {at.get('veredicto')}\n"
+
+
+def _atas_tg(snap) -> str:
+    at = _b(snap, "atas")
+    if not at or at.get("_pendiente") or not at.get("estado"):
+        return ""
+    ico = {"coinciden": "✅", "divergen": "⚠️"}.get(at.get("estado"), "•")
+    return f"🅰️ **ATAS (Binance):** {at.get('veredicto')} {ico}"
+
+
+# ───────── TÉCNICO MULTI-TF (MAGO · Bitman, sin capturas) ─────────
+_KONC_ETIQ = {"compra": "🟢 entrada", "cruce_aviso": "🟢 setup", "venta": "🔴 salida",
+              "salida_aviso": "🟠 ojo", "bajista_fuerte": "🔴 bajista",
+              "debil": "🟠 débil", "neutral": "⚪ neutral"}
+_TF_ORDEN = ["1H", "4H", "1D", "1S", "2S", "1M"]
+
+
+def _konc_celda(k) -> str:
+    if not k or k.get("_error") or not k.get("estado"):
+        return "s/d"
+    return _KONC_ETIQ.get(k.get("estado"), k.get("estado"))
+
+
+def _tf_dot(v) -> str:
+    k = (v.get("koncorde") or {}).get("estado")
+    if k in ("compra", "cruce_aviso"):
+        return "🟢"
+    if k in ("venta", "bajista_fuerte"):
+        return "🔴"
+    return "🟢" if v.get("ao_sobre0") else "🟠"
+
+
+def _tecnico_mtf_md(snap) -> str:
+    mtf = _b(snap, "tecnico_mtf")
+    if not mtf:
+        return ""
+    filas = []
+    for tf in _TF_ORDEN:
+        v = mtf.get(tf)
+        if not v or v.get("_pendiente"):
+            filas.append(f"| **{tf}** | s/d | s/d | s/d | s/d | s/d | s/d | s/d |")
+            continue
+        ema = "↑" if v.get("precio_vs_ema50") == "sobre" else "↓"
+        ao = f"{_r(v.get('ao'), 0)} {'🟩' if v.get('ao_color') == 'verde' else '🟥'}"
+        sqz = f"{_r(v.get('sqz'), 0)} {'🟩' if v.get('sqz_color') == 'verde' else '🟥'}"
+        sqz += "·ON" if v.get("squeeze") == "ON" else ""
+        bbwp = v.get("bbwp"); bbwp = f"{bbwp:.0f}" if isinstance(bbwp, (int, float)) else "s/d"
+        ml = (v.get("ml_rsi") or {}).get("estado", "s/d")
+        filas.append(f"| **{tf}** | {ema} | {ao} | {_r(v.get('adx'), 0)} | {sqz} | "
+                     f"{bbwp} | {ml} | {_konc_celda(v.get('koncorde'))} |")
+    if not filas:
+        return ""
+    return ("## 📐 Técnico multi-TF (MAGO · Bitman)\n\n"
+            "_Calculado por el bot (sin capturas): AO, ADX, SQZ, BBWP, ML RSI + Koncorde._\n\n"
+            "| TF | vsEMA50 | AO | ADX | SQZ | BBWP | ML RSI | Koncorde |\n"
+            "|---|---|---|---|---|---|---|---|\n" + "\n".join(filas) + "\n")
+
+
+def _tecnico_mtf_tg(snap) -> str:
+    mtf = _b(snap, "tecnico_mtf")
+    if not mtf:
+        return ""
+    partes = []
+    for tf in _TF_ORDEN:
+        v = mtf.get(tf)
+        if v and not v.get("_pendiente"):
+            partes.append(f"{tf}{_tf_dot(v)}")
+    return "📐 **MTF:** " + " ".join(partes) if partes else ""
 
 
 # ───────────────────────── CONFLUENCIA ─────────────────────────
@@ -243,6 +324,110 @@ def _directriz(snap) -> str:
             "Cero apalancamiento.")
 
 
+def _mtf_voto(snap) -> str:
+    mtf = _b(snap, "tecnico_mtf")
+    if not mtf:
+        return "n"
+    g = r = 0
+    for tf in _TF_ORDEN:
+        v = mtf.get(tf)
+        if not v or v.get("_pendiente"):
+            continue
+        d = _tf_dot(v)
+        if d == "🟢":
+            g += 1
+        elif d == "🔴":
+            r += 1
+    return "a" if g > r else "b" if r > g else "n"
+
+
+def _votos(snap):
+    """Confluencia ponderada de capas para la tesis. Cada capa vota a/b/n."""
+    reg, _ = _estado(snap)
+    regv = "a" if reg == "EXPANSIÓN" else "b" if reg == "CONTRACCIÓN" else "n"
+    av = _b(snap, "avizor"); s = (av.get("sesgo") or "").lower()
+    avz = "a" if "alc" in s else "b" if "baj" in s else "n"
+    cfg = load_config().get("niveles_ref", {}); precio = _precio(snap)
+    sth, lth = cfg.get("coste_sth"), cfg.get("coste_lth")
+    oc = ("a" if precio >= sth else "n" if precio >= lth else "b") if (isinstance(precio, (int, float)) and sth and lth) else "n"
+    e = _b(snap, "etf").get("neto_5d")
+    mac = "a" if isinstance(e, (int, float)) and e > 0 else "b" if isinstance(e, (int, float)) and e < 0 else "n"
+    konc = _b(snap, "koncorde").get("estado")
+    kv = "a" if konc in ("compra", "cruce_aviso") else "b" if konc in ("venta", "bajista_fuerte") else "n"
+    votos = [("Régimen", regv), ("Técnico MTF", _mtf_voto(snap)), ("Avizor", avz),
+             ("On-chain", oc), ("Macro", mac), ("Koncorde", kv)]
+    na = sum(1 for _, v in votos if v == "a"); nb = sum(1 for _, v in votos if v == "b")
+    sesgo = "alcista" if na > nb else "bajista" if nb > na else "mixto"
+    return votos, sesgo, na, nb
+
+
+def _zonas_sr(snap):
+    z = _b(snap, "confluencia").get("zonas"); precio = _precio(snap)
+    if not z or not isinstance(precio, (int, float)):
+        return None
+    res = [x for x in z if x.get("rol") == "R"]
+    sop = [x for x in z if x.get("rol") == "S"]
+    return {
+        "precio": precio,
+        "res_cerca": min(res, key=lambda x: x["precio"]) if res else None,
+        "sop_cerca": max(sop, key=lambda x: x["precio"]) if sop else None,
+        "res_fuerte": max(res, key=lambda x: x["fuerza"]) if res else None,
+        "sop_fuerte": max(sop, key=lambda x: x["fuerza"]) if sop else None,
+    }
+
+
+def _liq_nota() -> str:
+    # Liquidaciones = confluencia OPCIONAL (principio Carlos): suma, nunca invalida.
+    return ("> ➕ *Liquidaciones (opcional): añadir el mapa de niveles afina el objetivo; "
+            "su ausencia no invalida la tesis.*")
+
+
+def _escenarios_md(snap) -> str:
+    votos, sesgo, na, nb = _votos(snap)
+    sr = _zonas_sr(snap)
+    cap = " · ".join(f"{c} {'🟢' if v == 'a' else '🔴' if v == 'b' else '🟠'}" for c, v in votos)
+    enc = f"Confluencia: {cap} → **sesgo {sesgo}** ({na}🟢/{nb}🔴).\n\n"
+    if not sr:
+        return (f"## 🧠 Tesis & escenarios\n\n{enc}"
+                f"Sin zonas S/R suficientes para objetivos concretos.\n\n{_liq_nota()}\n")
+
+    def lv(z):
+        return _dolar(z["precio"]) if z else "s/d"
+    rc, sc = sr["res_cerca"], sr["sop_cerca"]
+    if sesgo == "alcista":
+        A = f"**A · Principal (alcista):** aguantar sobre {lv(sc)} y **superar {lv(rc)}** → objetivo {lv(sr['res_fuerte'])}."
+        B = f"**B · Alternativo:** rechazo en {lv(rc)} → corrección a {lv(sc)} (zona de compra)."
+        C = f"**C · Invalidación:** perder {lv(sr['sop_fuerte'])} con fuerza → tesis alcista anulada."
+    elif sesgo == "bajista":
+        A = f"**A · Principal (bajista):** perder {lv(sc)} → objetivo {lv(sr['sop_fuerte'])}."
+        B = f"**B · Alternativo:** defensa de {lv(sc)} → rebote a {lv(rc)} (sin cambio de fondo)."
+        C = f"**C · Invalidación:** recuperar {lv(sr['res_fuerte'])} con fuerza → tesis bajista anulada."
+    else:
+        A = f"**A · Rango:** entre {lv(sc)} (soporte) y {lv(rc)} (resistencia); operar extremos."
+        B = f"**B · Ruptura alcista:** sobre {lv(rc)} → {lv(sr['res_fuerte'])}."
+        C = f"**C · Ruptura bajista:** bajo {lv(sc)} → {lv(sr['sop_fuerte'])}."
+    return ("## 🧠 Tesis & escenarios\n\n" + enc +
+            f"{A}\n\n{B}\n\n{C}\n\n{_liq_nota()}\n")
+
+
+def _plan_md(snap) -> str:
+    _, sesgo, _, _ = _votos(snap)
+    sr = _zonas_sr(snap)
+
+    def lv(z):
+        return _dolar(z["precio"]) if z else "s/d"
+    base = _directriz(snap)
+    if sr and sesgo == "alcista":
+        extra = f"Acumular por tramos en {lv(sr['sop_cerca'])}; invalidación {lv(sr['sop_fuerte'])}. No perseguir sobre {lv(sr['res_cerca'])}."
+    elif sr and sesgo == "bajista":
+        extra = f"Preservar liquidez; solo DCA spot en soportes fuertes ({lv(sr['sop_fuerte'])}). Nada de cuchillos."
+    elif sr:
+        extra = f"Operar el rango {lv(sr['sop_cerca'])}–{lv(sr['res_cerca'])}; esperar ruptura confirmada."
+    else:
+        extra = "Esperar confirmación de estructura."
+    return f"## 🧭 Plan\n\n{base}\n\n{extra}\n\n> Cero apalancamiento.\n"
+
+
 def _que_es_regimen(estado) -> str:
     return ("El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas "
             "(+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen "
@@ -333,8 +518,14 @@ def _niveles_dist_tg(snap) -> str:
 
 
 def _onchain_tg(snap) -> str:
-    oc = _b(snap, "onchain")
-    return f"⛓️ Coste STH {_dolar(oc.get('coste_sth'))} · LTH {_dolar(oc.get('coste_lth'))} · SOPR {_r(oc.get('lth_sopr_7d'))}"
+    oc = _b(snap, "onchain"); se = _b(snap, "sentimiento")
+    s = f"⛓️ Coste STH {_dolar(oc.get('coste_sth'))} · LTH {_dolar(oc.get('coste_lth'))} · SOPR {_r(oc.get('lth_sopr_7d'))}"
+    mv = oc.get("young_mvrv_7d")
+    if isinstance(mv, (int, float)):
+        s += f" · MVRV {_r(mv, 2)}"
+    if isinstance(se.get("fng"), (int, float)):
+        s += f" · F&G {se['fng']}"
+    return s
 
 
 def _macro_tg(snap) -> str:
@@ -345,6 +536,9 @@ def _macro_tg(snap) -> str:
     e = etf.get("neto_5d")
     if isinstance(e, (int, float)):
         partes.append(f"ETF 5d {e:+.0f}M")
+    ob = inter.get("oro_btc") or {}
+    if isinstance(ob.get("tend"), str):
+        partes.append(f"reloj oro/BTC {ob.get('tend')}")
     return "🌐 " + " · ".join(partes) if partes else ""
 
 
@@ -357,32 +551,62 @@ def _cabecera_md(snap, cambios, titular) -> str:
     return _unir(f"🧭 **{titular}:** {_que_hago(snap)}", cambios, _capas_tg(snap))
 
 
-# ───────────────── CAPA MOLINA (flujo & posicionamiento) ─────────────────
+# ──── MOLINA DISUELTO: cada pieza en su capa natural, etiqueta "(Molina)" ────
+# La caja Molina desaparece. Opciones + L/S → AVIZOR (derivados);
+# Reloj oro/BTC → INTERMERCADO; MVRV + F&G → ON-CHAIN; síntesis ciclo&flujo abajo.
 def _dot(sesgo) -> str:
     return {"alcista": "🟢", "bajista": "🔴"}.get(sesgo, "🟠")
 
 
-def _molina_filas(snap) -> list[str]:
-    """Filas disponibles de la capa Molina (se autoexpande según haya datos)."""
-    av = _b(snap, "avizor"); se = _b(snap, "sentimiento"); oc = _b(snap, "onchain")
+def _opciones_md(snap) -> str:
     opc = _b(snap, "opciones")
-    f = []
-    if isinstance(av.get("lsr"), (int, float)):
-        f.append(f"| **Ratio L/S cuentas** | {_r(av['lsr'], 2)} · {av.get('lsr_lectura','—')} ({av.get('lsr_tend','—')}) | {_dot(av.get('lsr_sesgo'))} |")
-    if isinstance(se.get("fng"), (int, float)):
-        f.append(f"| **Fear & Greed** | {se['fng']} · {se.get('clasif','')} | {_dot(se.get('contrarian'))} |")
-    mv = oc.get("young_mvrv_7d")
-    if isinstance(mv, (int, float)):
-        ses = "alcista" if mv < 1 else "bajista" if mv > 1.5 else "neutral"
-        f.append(f"| **MVRV (joven)** | {_r(mv, 2)} ({'<1 infravalorado' if mv < 1 else 'sobre coste'}) | {_dot(ses)} |")
-    if isinstance(opc.get("max_pain"), (int, float)):
-        pc = opc.get("pc_ratio"); pc_s = f" · P/C {pc}" if isinstance(pc, (int, float)) else ""
-        muro = f" · colchón puts {_dolar(opc['put_wall'])}" if isinstance(opc.get("put_wall"), (int, float)) else ""
-        f.append(f"| **Opciones (Deribit)** | max pain {_dolar(opc['max_pain'])}{pc_s}{muro} | {_dot(opc.get('sesgo'))} |")
-    if isinstance((_b(snap, 'intermercado').get('oro_btc') or {}).get('tend'), str):
-        ob = _b(snap, "intermercado")["oro_btc"]
-        f.append(f"| **Reloj oro/BTC** | {ob.get('tend')} | {_dot(ob.get('sesgo'))} |")
-    return f
+    if not isinstance(opc.get("max_pain"), (int, float)):
+        return ""
+    pc = opc.get("pc_ratio"); pc_s = f" · P/C {pc}" if isinstance(pc, (int, float)) else ""
+    muro = f" · muro puts {_dolar(opc['put_wall'])}" if isinstance(opc.get("put_wall"), (int, float)) else ""
+    return (f"> └ **Opciones Deribit (Molina):** max pain {_dolar(opc['max_pain'])}{pc_s}{muro} "
+            f"→ imán {_dot(opc.get('sesgo'))}\n")
+
+
+def _lsr_md(snap) -> str:
+    av = _b(snap, "avizor")
+    if not isinstance(av.get("lsr"), (int, float)):
+        return ""
+    return (f"> └ **Ratio L/S cuentas (Molina):** {_r(av['lsr'], 2)} · "
+            f"{av.get('lsr_lectura','—')} ({av.get('lsr_tend','—')}) {_dot(av.get('lsr_sesgo'))}\n")
+
+
+def _reloj_md(snap) -> str:
+    ob = _b(snap, "intermercado").get("oro_btc") or {}
+    if not isinstance(ob.get("tend"), str):
+        return ""
+    return f"\n> └ **Reloj oro/BTC (Molina):** {ob.get('tend')} {_dot(ob.get('sesgo'))}\n"
+
+
+def _opciones_tg(snap) -> str:
+    opc = _b(snap, "opciones")
+    if not isinstance(opc.get("max_pain"), (int, float)):
+        return ""
+    pc = opc.get("pc_ratio"); pc_s = f" P/C {pc}" if isinstance(pc, (int, float)) else ""
+    return f"🎲 **Opciones (Molina):** max pain {_dolar(opc['max_pain'])}{pc_s} {_dot(opc.get('sesgo'))}"
+
+
+def _reloj_tg(snap) -> str:
+    ob = _b(snap, "intermercado").get("oro_btc") or {}
+    if not isinstance(ob.get("tend"), str):
+        return ""
+    return f"🕰️ **Reloj oro/BTC (Molina):** {ob.get('tend')} {_dot(ob.get('sesgo'))}"
+
+
+def _fng_frag(snap) -> str:
+    se = _b(snap, "sentimiento")
+    if not isinstance(se.get("fng"), (int, float)):
+        return ""
+    return f" · F&G {se['fng']} ({se.get('clasif','')})"
+
+
+def _ciclo_flujo_md(snap) -> str:
+    return f"\n> **Ciclo & flujo (Molina):** {_molina_veredicto(snap)}\n"
 
 
 def _molina_veredicto(snap) -> str:
@@ -403,29 +627,8 @@ def _molina_veredicto(snap) -> str:
     return "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
 
 
-def _molina_md(snap) -> str:
-    filas = _molina_filas(snap)
-    if not filas:
-        return ""
-    return ("## 🧩 Flujo & posicionamiento (Molina)\n\n"
-            "_\"la estructura propone, el flujo dispone\"_\n\n"
-            "| Capa | Lectura | Señal |\n|---|---|---|\n" + "\n".join(filas) +
-            f"\n\n> **Veredicto de flujo:** {_molina_veredicto(snap)}\n")
-
-
-def _molina_tg(snap) -> str:
-    av = _b(snap, "avizor"); se = _b(snap, "sentimiento"); oc = _b(snap, "onchain")
-    partes = []
-    if isinstance(av.get("lsr"), (int, float)):
-        partes.append(f"L/S {_r(av['lsr'], 1)} ({av.get('lsr_lectura')})")
-    if isinstance(se.get("fng"), (int, float)):
-        partes.append(f"F&G {se['fng']} ({se.get('clasif')})")
-    mv = oc.get("young_mvrv_7d")
-    if isinstance(mv, (int, float)):
-        partes.append(f"MVRV {_r(mv, 2)}")
-    if not partes:
-        return ""
-    return "🧩 **Flujo (Molina):** " + " · ".join(partes)
+# _molina_md / _molina_tg / _molina_filas eliminados: la caja Molina se disolvió
+# en sus capas (ver helpers _opciones_md, _lsr_md, _reloj_md y _ciclo_flujo_md).
 
 
 # ───────────────────────── PULSO 4H ─────────────────────────
@@ -485,14 +688,15 @@ BTC **{precio}** · {'sobre' if (m.get('sma365_dist') or 0) >= 0 else 'bajo'} SM
 Dominancia BTC {dom.get('btc_d','s/d')}% · USDT {dom.get('usdt_d','s/d')}% · {dom.get('cuadrante','s/d')}.
 
 > **Lectura:** régimen **{estado}** ({n}/6). {_que_es_regimen(estado)}
-
+{_reloj_md(snap)}
+{_tecnico_mtf_md(snap)}
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain
 
-LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**.
+LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Young MVRV **{_r(oc.get('young_mvrv_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**.{_fng_frag(snap)}
 
 > **Lectura:** el **coste STH** es la invalidación (manos cortas en pérdidas si se pierde con fuerza); el **coste LTH** es el suelo de holders. SOPR<1 = los holders NO venden en pérdidas.
-
+{_ciclo_flujo_md(snap)}
 ## ⚖️ Flujos ETF
 
 Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto_5d'), 1)} M$.
@@ -501,22 +705,23 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
 
 {_confluencia_md(snap)}
 {_koncorde_spot(snap)}
-{_molina_md(snap)}
+{_escenarios_md(snap)}
 ## 🎯 Niveles de referencia
 
 {_niveles_md(snap)}
 
-## 🧭 Directriz
-
-{_directriz(snap)}"""
+{_plan_md(snap)}"""
     tg = _unir(
         f"☀️ **CARMON · Diario** — **{estado} ({n}/6)** · BTC **{precio}**",
         f"🧭 **Qué hago hoy:** {_que_hago(snap)}",
         camb,
         _capas_tg(snap),
+        _tecnico_mtf_tg(snap),
         _avizor_linea(av),
+        _atas_tg(snap),
+        _opciones_tg(snap),
         _onchain_tg(snap),
-        _molina_tg(snap),
+        _reloj_tg(snap),
         _niveles_dist_tg(snap),
         "_Cero apalancamiento._",
     )
@@ -558,40 +763,41 @@ BTC **{precio}** · **{estado}** ({n}/6).
 {filas}
 > **Lectura:** {_que_es_regimen(estado)}
 
+{_tecnico_mtf_md(snap)}
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain de fondo
 
-LTH SOPR (7D) {_r(oc.get('lth_sopr_7d'))} · Young MVRV {_r(oc.get('young_mvrv_7d'))} · Coste STH {sth} · Coste LTH {_dolar(oc.get('coste_lth'))}.
+LTH SOPR (7D) {_r(oc.get('lth_sopr_7d'))} · Young MVRV {_r(oc.get('young_mvrv_7d'))} · Coste STH {sth} · Coste LTH {_dolar(oc.get('coste_lth'))}.{_fng_frag(snap)}
 
 > **Lectura:** MVRV<1 y SOPR<1 = cohortes bajo coste medio y sin vender en pérdidas (frío, no caro). El **coste STH {sth}** es la bisagra entre corrección sana y deterioro.
-
+{_ciclo_flujo_md(snap)}
 ## 🌐 Macro & intermercado
 
 {corr or 'Intermercado: s/d.'}
 Flujos ETF — neto 5 días: {_r(etf.get('neto_5d'), 1)} M$.
-
+{_reloj_md(snap)}
 > **Lectura:** correlación alta con bolsa USA = si Wall Street corrige, BTC acompaña. ETF en salidas = sin viento de cola institucional.
 
 {_confluencia_md(snap)}
 {_koncorde_spot(snap, "koncorde_1w", tf="semanal")}
-{_molina_md(snap)}
+{_escenarios_md(snap)}
 ## 🎯 Arquitectura de precios
 
 {_niveles_md(snap)}
 
 {_compras_spot(snap)}
-## 🧭 Directriz
-
-{_directriz(snap)}"""
+{_plan_md(snap)}"""
     tg = _unir(
         f"📅 **CARMON · Semanal** — **{estado} ({n}/6)** · BTC **{precio}**",
         f"🧭 **Posicionamiento:** {_que_hago(snap)}",
         camb,
         _capas_tg(snap),
         f"🧭 Régimen {n}/6 · precio {_pct(m.get('sma365_dist'))} vs SMA365",
+        _tecnico_mtf_tg(snap),
+        _atas_tg(snap),
+        _opciones_tg(snap),
         _onchain_tg(snap),
         _macro_tg(snap),
-        _molina_tg(snap),
         _spot_tg(snap).strip(),
         _niveles_dist_tg(snap),
     )

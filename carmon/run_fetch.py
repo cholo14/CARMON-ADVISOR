@@ -12,7 +12,7 @@ import json
 
 from . import DATA, load_config
 from .cache import obtener
-from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones
+from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones, atas_binance, tecnico_mtf
 from .indicadores import regimen as regimen_mod
 from .indicadores import intermercado as intermercado_mod
 from .indicadores import koncorde as koncorde_mod
@@ -44,6 +44,18 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
                                               lambda: opciones.fetch(precio_actual=medias["precio"]), forzar=forzar)
     except Exception as e:  # noqa: BLE001
         snap["bloques"]["opciones"] = {"_error": str(e)[:120]}
+
+    try:   # ATAS (Binance, 1 exchange) — complemento del avizor (CVD spot vs futs)
+        snap["bloques"]["atas"] = obtener("atas", "rapido",
+                                          lambda: atas_binance.fetch(informe=informe), forzar=forzar)
+    except Exception as e:  # noqa: BLE001
+        snap["bloques"]["atas"] = {"_error": str(e)[:120]}
+
+    try:   # Técnico/MAGO/Bitman multi-TF (AO/ADX/SQZ/BBWP/ML RSI + Koncorde) sin capturas
+        snap["bloques"]["tecnico_mtf"] = obtener("tecnico_mtf", "lento",
+                                                 lambda: tecnico_mtf.fetch(), forzar=forzar)
+    except Exception as e:  # noqa: BLE001
+        snap["bloques"]["tecnico_mtf"] = {"_error": str(e)[:120]}
 
     if onchain_manual:
         oc = onchain.manual(*onchain_manual)
