@@ -39,6 +39,25 @@ def lectura(c):
     return "baja (desacoplado)"
 
 
+def reloj_oro_btc(btc, oro, ventana: int = 40):
+    """Reloj suizo oro/BTC (Molina): cuánto bate el oro al BTC en la ventana.
+    Oro liderando = fase risk-off / pre-reversión; BTC recuperando vs oro = alcista."""
+    if oro is None:
+        return None
+    al = pd.concat([_por_dia(btc), _por_dia(oro)], axis=1, join="inner").dropna()
+    if len(al) < ventana + 1:
+        return None
+    al = al.iloc[-(ventana + 1):]
+    btc_chg = al.iloc[-1, 0] / al.iloc[0, 0] - 1
+    oro_chg = al.iloc[-1, 1] / al.iloc[0, 1] - 1
+    rel = oro_chg - btc_chg  # puntos porcentuales que el oro bate al BTC
+    if rel > 0.05:
+        return {"tend": f"oro liderando (+{rel*100:.0f} pp vs BTC, {ventana}d)", "sesgo": "neutral", "rel": round(rel, 3)}
+    if rel < -0.05:
+        return {"tend": f"BTC recupera vs oro ({rel*100:.0f} pp, {ventana}d)", "sesgo": "alcista", "rel": round(rel, 3)}
+    return {"tend": f"oro/BTC equilibrado ({rel*100:+.0f} pp, {ventana}d)", "sesgo": "neutral", "rel": round(rel, 3)}
+
+
 def paquete(btc, sp500=None, nasdaq=None) -> dict:
     out = {}
     for nombre, idx in (("sp500", sp500), ("nasdaq", nasdaq)):
