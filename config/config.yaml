@@ -28,6 +28,12 @@ avizor:
   funding_neutral: 0.0001
   funding_ligero:  0.0003
 
+# Escáner Koncorde (1D): activos de la watchlist a vigilar. Pares USDT de binance.vision.
+# El que no tenga datos en la fuente gratis se marca s/d sin romper el escaneo.
+escaner:
+  watchlist: [BTCUSDT, ETHUSDT, ZECUSDT, TAOUSDT, HYPEUSDT, SOLUSDT, LTCUSDT,
+              AVAXUSDT, NEARUSDT, XRPUSDT, SUIUSDT, XLMUSDT, DOGEUSDT]
+
 cache_ttl:
   rapido: 300
   medio:  3600
