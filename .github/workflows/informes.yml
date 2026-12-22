@@ -4,8 +4,8 @@ on:
   schedule:
     - cron: '2 0,4,8,12,16,20 * * *'
     - cron: '1 * * * *'
-    - cron: '0 22 * 1,2,3,11,12 *'      # diario invierno → 23:00 España
-    - cron: '0 21 * 4,5,6,7,8,9,10 *'   # diario verano   → 23:00 España
+    - cron: '0 17 * 1,2,3,11,12 *'      # diario invierno → 23:00 España
+    - cron: '0 16 * 4,5,6,7,8,9,10 *'   # diario verano   → 23:00 España
     - cron: '0 7 * * 1'
   workflow_dispatch:
     inputs:
