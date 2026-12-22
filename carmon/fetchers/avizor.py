@@ -118,6 +118,38 @@ def _divergencia(cvd_spot, cvd_futs, precio_chg):
     return f"DIVERGENCIA{ctx}: {quien} → {manda}"
 
 
+def _lsr(symbol: str, interval: str, desde: int, ahora: int):
+    """Ratio long/short de CUENTAS (Coinalyze). Capa Molina (contrarian).
+    Devuelve (ratio_actual, tendencia). None si falla."""
+    h = _ult_history(_safe("/long-short-ratio-history",
+                           {"symbols": symbol, "interval": interval, "from": desde, "to": ahora}, []))
+    if not h:
+        return None, None
+    def _r(item):
+        if "r" in item:
+            return float(item["r"])
+        l, s = item.get("l"), item.get("s")
+        return (float(l) / float(s)) if (l and s and float(s) != 0) else None
+    actual = _r(h[-1]); prev = _r(h[0])
+    tend = None
+    if isinstance(actual, (int, float)) and isinstance(prev, (int, float)):
+        tend = "subiendo" if actual > prev else "bajando" if actual < prev else "plano"
+    return actual, tend
+
+
+def _lsr_lectura(r):
+    """Clasificación contrarian del ratio L/S de cuentas."""
+    if not isinstance(r, (int, float)):
+        return "s/d", "neutral"
+    if r >= 3.0:
+        return "récord largo", "bajista"      # masa muy larga → debilidad (contrarian)
+    if r >= 2.0:
+        return "largos altos", "bajista"
+    if r <= 1.2:
+        return "cortos/neutral", "alcista"     # poca gente larga → base para rebote
+    return "equilibrado", "neutral"
+
+
 def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = None) -> dict:
     if not os.getenv("COINALYZE_API_KEY"):
         return {"_pendiente": True, "_motivo": "falta COINALYZE_API_KEY"}
@@ -154,9 +186,15 @@ def fetch(symbol: str = SYMBOL, informe: str = "diario", interval: str | None = 
         votos += 1 if cvd_futs > 0 else (-1 if cvd_futs < 0 else 0)
     sesgo = "alcista" if votos >= 2 else ("bajista" if votos <= -2 else "neutral")
     fet, fsigno = _lectura_funding(funding) if funding is not None else ("—", "—")
+
+    # ── Capa Molina: ratio L/S de cuentas (contrarian) — NO altera el sesgo avizor ──
+    lsr, lsr_tend = _lsr(symbol, interval, desde, ahora)
+    lsr_lect, lsr_sesgo = _lsr_lectura(lsr)
+
     return {"funding": funding, "funding_lectura": fet, "funding_signo": fsigno,
             "oi_usd": oi_now, "oi_chg_24h": oi_chg,
             "cvd_24h": cvd, "cvd_spot": cvd_spot, "cvd_futs": cvd_futs,
             "cvd_divergencia": divergencia, "precio_chg": precio_chg,
             "liq_long_24h": liq_long, "liq_short_24h": liq_short,
+            "lsr": lsr, "lsr_tend": lsr_tend, "lsr_lectura": lsr_lect, "lsr_sesgo": lsr_sesgo,
             "sesgo": sesgo, "tf": interval, "_fuente": "Coinalyze"}
