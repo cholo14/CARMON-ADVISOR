@@ -15,12 +15,12 @@ import datetime as dt
 from . import DATA
 from .run_fetch import recoger
 from .fetchers import precio
-from . import ficha, redactor, plantilla, pdf, escaner
+from . import ficha, redactor, plantilla, pdf, escaner, estado_json
 from .indicadores import confluencia
 from .run_alertas import ciclo as ciclo_alertas
 from .notificador import telegram
 
-TIPOS = ("pulso_4h", "diario", "semanal", "alertas", "escaner")
+TIPOS = ("pulso_4h", "diario", "semanal", "alertas", "escaner", "estado")
 
 # Ficha = TF del informe (metodología 9-nov): 4H→4h · Diario→1d · Semanal→1w.
 TF_FICHA = {"pulso_4h": "4h", "diario": "1d", "semanal": "1w"}
@@ -137,6 +137,18 @@ def _informe(tipo: str) -> None:
     if tipo == "diario":   # el escáner Koncorde de la watchlist acompaña al diario
         _escaner_koncorde()
 
+    _estado_json(snap)     # refresca el JSON del dashboard reusando este snap
+
+
+def _estado_json(snap: dict | None = None) -> None:
+    """Escribe estado.json para el dashboard (reusa el snap si se pasa)."""
+    try:
+        ruta = str(DATA / "estado.json")
+        estado_json.escribir(ruta, snap=snap)
+        print(f"· estado.json actualizado → {ruta}")
+    except Exception as e:  # noqa: BLE001 — el dashboard es complemento, no tumba el run
+        print(f"  ⚠️  estado.json no generado ({str(e)[:80]})")
+
 
 def main() -> None:
     tipo = sys.argv[1] if len(sys.argv) > 1 else "diario"
@@ -144,9 +156,13 @@ def main() -> None:
         raise SystemExit(f"tipo no válido: {tipo}. Usa uno de {TIPOS}.")
     if tipo == "alertas":
         print("· chequeo de alertas …")
-        ciclo_alertas(recoger())
+        snap = recoger()
+        ciclo_alertas(snap)
+        _estado_json(snap)        # corrida horaria → refresca el dashboard
     elif tipo == "escaner":
         _escaner_koncorde()
+    elif tipo == "estado":
+        _estado_json()            # genera estado.json a demanda
     else:
         _informe(tipo)
 

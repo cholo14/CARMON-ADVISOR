@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from . import load_config
 from .fetchers import precio
-from .indicadores import koncorde
+from .indicadores import koncorde, bitman
 from .cache import obtener
 
 # Estados que merecen aviso, con su etiqueta
@@ -53,6 +53,45 @@ def escanear(symbols: list[str] | None = None, interval: str = "1d") -> list[dic
 
 def _nombre(sym: str) -> str:
     return sym.replace("USDT", "").replace("USD", "")
+
+
+def _mago_veredicto(p: dict) -> str:
+    """Veredicto MAGO (LONG/SHORT/ESPERAR) desde el paquete Bitman de un activo."""
+    if not p or p.get("_error"):
+        return "s/d"
+    v = 0
+    v += 1 if p.get("ao_sobre0") else -1
+    v += 1 if p.get("sqz_color") == "verde" else -1
+    v += 1 if p.get("precio_vs_ema50") == "sobre" else -1
+    ml = (p.get("ml_rsi") or {}).get("estado", "")
+    if "alc" in ml:
+        v += 1
+    elif "baj" in ml:
+        v -= 1
+    return "LONG" if v >= 2 else "SHORT" if v <= -2 else "ESPERAR"
+
+
+def escanear_completo(symbols: list[str] | None = None) -> list[dict]:
+    """Por activo: Koncorde + MAGO en Diario (d) y Semanal (s). Para el dashboard."""
+    symbols = symbols or _watchlist()
+    out = []
+    for sym in symbols:
+        fila = {"symbol": sym, "nombre": _nombre(sym)}
+        for tf_lbl, interval in (("d", "1d"), ("s", "1w")):
+            try:
+                df = precio.a_dataframe(obtener(
+                    f"precio_{sym}_{interval}", "rapido",
+                    lambda s=sym, i=interval: precio.fetch(symbol=s, interval=i)))
+                k = koncorde.paquete(df)
+                m = bitman.paquete(df)
+                fila[tf_lbl] = {
+                    "koncorde": "s/d" if k.get("_error") else k.get("estado", "s/d"),
+                    "mago": _mago_veredicto(m),
+                }
+            except Exception as e:  # noqa: BLE001
+                fila[tf_lbl] = {"koncorde": "s/d", "mago": "s/d", "_error": str(e)[:60]}
+        out.append(fila)
+    return out
 
 
 def mensaje_tg(resultados: list[dict], interval: str = "1d") -> str:
