@@ -1,9 +1,9 @@
 {
-  "generado": "2026-12-23T16:39:35.496801Z",
-  "precio": 46879.8,
+  "generado": "2026-12-23T18:53:54.771739Z",
+  "precio": 46934.87,
   "veredicto": {
-    "sesgo": "bajista",
-    "a": 2,
+    "sesgo": "mixto",
+    "a": 3,
     "b": 3,
     "capas": [
       {
@@ -16,7 +16,7 @@
       },
       {
         "capa": "Avizor",
-        "voto": "n"
+        "voto": "a"
       },
       {
         "capa": "On-chain",
@@ -33,10 +33,10 @@
     ]
   },
   "avizor": {
-    "sesgo": "neutral",
+    "sesgo": "alcista",
     "funding": 0.0001,
-    "oi_chg": 0.020677812680419017,
-    "cvd_divergencia": "spot y futuros ALINEADOS (vendedora) → movimiento real, sin divergencia"
+    "oi_chg": 0.06070807166923631,
+    "cvd_divergencia": "DIVERGENCIA (precio +3.3%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -141,7 +141,7 @@
       },
       "s": {
         "koncorde": "neutral",
-        "mago": "SHORT"
+        "mago": "ESPERAR"
       }
     },
     {
@@ -161,7 +161,7 @@
       "nombre": "HYPE",
       "d": {
         "koncorde": "compra",
-        "mago": "ESPERAR"
+        "mago": "LONG"
       },
       "s": {
         "koncorde": "s/d",
@@ -266,28 +266,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 46880,
+    "precio": 46935,
     "largos": [
       {
-        "precio": 46645,
+        "precio": 46700,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 46177,
+        "precio": 46231,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 45239,
+        "precio": 45292,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 42426,
+        "precio": 42476,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -295,37 +295,37 @@
     ],
     "cortos": [
       {
-        "precio": 47114,
+        "precio": 47170,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 47583,
+        "precio": 47639,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 48521,
+        "precio": 48578,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 51333,
+        "precio": 51394,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5480624826.700801,
+    "oi_usd": 5475594789.095901,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 45233.68715942496,
-    "resistencia": 47738.38579282985,
+    "soporte": 45234.646767268096,
+    "resistencia": 47738.870347285294,
     "sop_fuerte": 41201.28009973783,
-    "res_fuerte": 52425.4225692876
+    "res_fuerte": 52425.787793168194
   }
 }
