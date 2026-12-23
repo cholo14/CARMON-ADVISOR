@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-23T18:53:54.771739Z",
-  "precio": 46934.87,
+  "generado": "2026-12-23T19:51:59.830590Z",
+  "precio": 47110.26,
   "veredicto": {
     "sesgo": "mixto",
     "a": 3,
@@ -35,8 +35,8 @@
   "avizor": {
     "sesgo": "alcista",
     "funding": 0.0001,
-    "oi_chg": 0.06070807166923631,
-    "cvd_divergencia": "DIVERGENCIA (precio +3.3%): futuros compran pero spot vende → los derivados mandan"
+    "oi_chg": 0.022727584458213324,
+    "cvd_divergencia": "DIVERGENCIA (precio +0.1%): futuros compran pero spot vende → el contado manda"
   },
   "atas": {
     "estado": "parcial",
@@ -266,28 +266,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 46935,
+    "precio": 47110,
     "largos": [
       {
-        "precio": 46700,
+        "precio": 46875,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 46231,
+        "precio": 46404,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 45292,
+        "precio": 45461,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 42476,
+        "precio": 42635,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -295,37 +295,37 @@
     ],
     "cortos": [
       {
-        "precio": 47170,
+        "precio": 47346,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 47639,
+        "precio": 47817,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 48578,
+        "precio": 48759,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 51394,
+        "precio": 51586,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5475594789.095901,
+    "oi_usd": 5491631267.6706,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 45234.646767268096,
-    "resistencia": 47738.870347285294,
+    "soporte": 45237.07343393476,
+    "resistencia": 47740.095693819945,
     "sop_fuerte": 41201.28009973783,
-    "res_fuerte": 52425.787793168194
+    "res_fuerte": 52426.71137525775
   }
 }
