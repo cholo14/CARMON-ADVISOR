@@ -1,0 +1,24 @@
+{
+ "generado":"2026-12-22T22:05:00Z","precio":47423,
+ "veredicto":{"sesgo":"bajista","a":2,"b":3,"capas":[
+   {"capa":"Régimen","voto":"b"},{"capa":"Técnico MTF","voto":"a"},{"capa":"Avizor","voto":"n"},
+   {"capa":"On-chain","voto":"b"},{"capa":"Macro","voto":"b"},{"capa":"Koncorde","voto":"a"}]},
+ "avizor":{"sesgo":"neutral","funding":0.00008,"oi_chg":0.022,"cvd_divergencia":"spot y futuros ALINEADOS (vendedora) → movimiento real, sin divergencia"},
+ "atas":{"estado":"coinciden","veredicto":"spot y futuros Binance coinciden a la baja → venta real en Binance"},
+ "koncorde":{"estado":"compra"},
+ "mtf":{
+   "1H":{"ao":571,"ao_color":"verde","adx":20,"sqz":561,"sqz_color":"verde","bbwp":100,"ml":"alcista (fuerza)","koncorde":"compra"},
+   "4H":{"ao":-312,"ao_color":"verde","adx":14,"sqz":-863,"sqz_color":"rojo","bbwp":73,"ml":"neutral","koncorde":"compra"},
+   "1D":{"ao":-6374,"ao_color":"verde","adx":43,"sqz":-2640,"sqz_color":"rojo","bbwp":66,"ml":"neutral","koncorde":"compra"},
+   "1S":{"ao":-18855,"ao_color":"rojo","adx":34,"sqz":-16500,"sqz_color":"rojo","bbwp":97,"ml":"bajista (débil)","koncorde":"debil"},
+   "1M":{"ao":-10320,"ao_color":"rojo","adx":23,"sqz":-37080,"sqz_color":"rojo","bbwp":59,"ml":"bajista (débil)","koncorde":"neutral"}},
+ "escaner":[
+   {"symbol":"BTCUSDT","nombre":"BTC","d":{"koncorde":"compra","mago":"ESPERAR"},"s":{"koncorde":"debil","mago":"SHORT"}},
+   {"symbol":"ETHUSDT","nombre":"ETH","d":{"koncorde":"compra","mago":"LONG"},"s":{"koncorde":"neutral","mago":"ESPERAR"}},
+   {"symbol":"SOLUSDT","nombre":"SOL","d":{"koncorde":"cruce_aviso","mago":"ESPERAR"},"s":{"koncorde":"debil","mago":"SHORT"}},
+   {"symbol":"XRPUSDT","nombre":"XRP","d":{"koncorde":"bajista_fuerte","mago":"SHORT"},"s":{"koncorde":"bajista_fuerte","mago":"SHORT"}}],
+ "liquidaciones":{"precio":47423,
+   "largos":[{"precio":47186,"lev":100,"dist_pct":-0.5,"intensidad":18},{"precio":46712,"lev":50,"dist_pct":-1.5,"intensidad":24},{"precio":45763,"lev":25,"dist_pct":-3.5,"intensidad":30},{"precio":42918,"lev":10,"dist_pct":-9.5,"intensidad":28}],
+   "cortos":[{"precio":47660,"lev":100,"dist_pct":0.5,"intensidad":18},{"precio":48134,"lev":50,"dist_pct":1.5,"intensidad":24},{"precio":49083,"lev":25,"dist_pct":3.5,"intensidad":30},{"precio":51928,"lev":10,"dist_pct":9.5,"intensidad":28}]},
+ "niveles":{"soporte":46927,"resistencia":47846,"sop_fuerte":41011,"res_fuerte":47846}
+}

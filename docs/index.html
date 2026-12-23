@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARMON · Tablero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0E1512; --bg2:#131C18; --surface:#17221D; --surface2:#1C2822;
+  --line:#26332C; --line2:#33473E; --gold:#EAD98A; --gold-ink:#1A2621;
+  --green:#6FBF8E; --red:#E39A9A; --amber:#E9C46A; --text:#ECE7D6; --muted:#8A978E;
+  --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;line-height:1.45}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 70px}
+a{color:var(--gold)}
+
+/* header */
+header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.logo{width:40px;height:40px;border-radius:11px;background:#22402F;display:flex;align-items:center;justify-content:center;flex:none}
+.brand{font-size:21px;font-weight:700;letter-spacing:.01em}
+.brand .tag{font-family:var(--mono);font-size:10px;color:var(--gold-ink);background:var(--gold);border-radius:5px;padding:2px 7px;margin-left:7px;vertical-align:middle}
+.price{margin-left:auto;text-align:right}
+.price b{font-family:var(--mono);font-size:20px}
+.price small{display:block;color:var(--muted);font-size:11px;font-family:var(--mono)}
+.btn{background:var(--gold);color:var(--gold-ink);border:none;border-radius:8px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--sans)}
+.btn:disabled{opacity:.5;cursor:wait}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:15px 15px;margin-bottom:13px}
+.card h3{margin:0 0 11px;font-size:12px;font-family:var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+
+/* veredicto hero */
+.hero{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line2)}
+.hero .sesgo{font-size:30px;font-weight:700;letter-spacing:.02em;margin:2px 0 4px}
+.hero .sesgo.alcista{color:var(--green)} .hero .sesgo.bajista{color:var(--red)} .hero .sesgo.mixto{color:var(--amber)}
+.hero .score{font-family:var(--mono);color:var(--muted);font-size:13px}
+.capas{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.capa{display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.a{background:var(--green)} .dot.b{background:var(--red)} .dot.n{background:var(--amber)}
+
+/* fila lecturas */
+.reads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.read{background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.read .k{font-size:10px;font-family:var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.read .v{font-weight:600;font-size:14px;margin-top:3px}
+.v.a{color:var(--green)} .v.b{color:var(--red)} .v.n{color:var(--amber)}
+
+/* tablas */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+td:first-child,th:first-child{text-align:left;font-weight:600}
+.tbl-scroll{overflow-x:auto}
+.pos{color:var(--green)} .neg{color:var(--red)} .neu{color:var(--amber)}
+.pill{font-family:var(--mono);font-size:11px;font-weight:600;border-radius:6px;padding:3px 7px;display:inline-block}
+.pill.L,.pill.compra,.pill.cruce_aviso{background:rgba(111,191,142,.14);color:var(--green);border:1px solid #3E7A57}
+.pill.S,.pill.venta,.pill.bajista_fuerte{background:rgba(227,154,154,.14);color:var(--red);border:1px solid #7a3b3b}
+.pill.E,.pill.debil,.pill.salida_aviso,.pill.neutral,.pill.sd{background:rgba(234,217,138,.09);color:var(--amber);border:1px solid #7a5f2e}
+tr.canta td{background:rgba(234,217,138,.06)}
+tr.canta td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+
+/* liquidaciones */
+.liq{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.liq h4{margin:0 0 7px;font-size:11px;font-family:var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.liq h4.up{color:var(--red)} .liq h4.dn{color:var(--green)}
+.lvl{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-family:var(--mono);font-size:12px}
+.lvl .bar{height:7px;border-radius:4px;flex:none}
+.lvl.up .bar{background:var(--red)} .lvl.dn .bar{background:var(--green)}
+.lvl .p{min-width:66px}
+.lvl .lev{color:var(--muted);font-size:11px}
+.lvl .d{margin-left:auto;color:var(--muted)}
+.priceline{text-align:center;font-family:var(--mono);color:var(--gold);font-size:12px;margin:4px 0 10px;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);padding:5px 0}
+
+.foot{color:var(--muted);font-size:11px;text-align:center;margin-top:18px;line-height:1.6}
+.err{background:rgba(227,154,154,.1);border:1px solid #7a3b3b;color:var(--red);border-radius:9px;padding:11px 13px;font-size:13px}
+@media(max-width:560px){.reads{grid-template-columns:1fr}.liq{grid-template-columns:1fr}.brand{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 32 32" fill="none"><path d="M13 8v16M19 8v16" stroke="#EDE7D2" stroke-width="2.4" stroke-linecap="round"/><path d="M13 13h6M13 18h6" stroke="#EAD98A" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <div><div class="brand">CARMON<span class="tag">Tablero</span></div><div class="muted small mono" id="updated">cargando…</div></div>
+    <div class="price"><b id="px">—</b><small id="pxsub">BTC/USDT</small></div>
+    <button class="btn" id="refresh">Actualizar</button>
+  </header>
+
+  <div id="app"><div class="card"><div class="muted">Cargando estado…</div></div></div>
+
+  <div class="foot">
+    CARMON · orienta, no ejecuta. No es asesoramiento financiero.<br>
+    Mapa de liquidaciones = aproximación por tramos de apalancamiento (confluencia opcional, no invalida la tesis).
+  </div>
+</div>
+
+<script>
+'use strict';
+var JSON_URL = './estado.json';
+
+var KONC = {
+  compra:"🟢 entrada", cruce_aviso:"🟢 setup", venta:"🔴 salida",
+  salida_aviso:"🟠 ojo", bajista_fuerte:"🔴 bajista", debil:"🟠 débil",
+  neutral:"⚪ neutral", "s/d":"s/d", sd:"s/d"
+};
+function cls(s){ return (s||"sd").replace("/","").replace(" ",""); }
+function esc(s){ return (s==null?"":String(s)).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+function fmt(n){ return (n==null||isNaN(n))?"—":Number(n).toLocaleString('es-ES'); }
+function dollar(n){ return (n==null||isNaN(n))?"—":"$"+Number(n).toLocaleString('es-ES'); }
+function hace(iso){
+  if(!iso) return "";
+  var t=new Date(iso), m=Math.round((Date.now()-t)/60000);
+  if(isNaN(m)) return "";
+  if(m<1) return "hace instantes";
+  if(m<60) return "hace "+m+" min";
+  var h=Math.floor(m/60); return "hace "+h+"h "+(m%60)+"m";
+}
+
+function sesgoClass(s){ s=(s||"").toLowerCase(); return s.indexOf("alc")>=0?"alcista":s.indexOf("baj")>=0?"bajista":"mixto"; }
+function votoLabel(v){ return v==="a"?"🟢":v==="b"?"🔴":"🟠"; }
+
+function render(e){
+  document.getElementById('px').textContent = dollar(e.precio);
+  document.getElementById('updated').textContent = "actualizado "+hace(e.generado);
+  var h="";
+
+  // ---- Veredicto hero ----
+  var ver=e.veredicto||{}, sc=sesgoClass(ver.sesgo);
+  h+='<div class="card hero"><h3>Veredicto de confluencia</h3>';
+  h+='<div class="sesgo '+sc+'">'+esc((ver.sesgo||"s/d").toUpperCase())+'</div>';
+  h+='<div class="score">'+(ver.a||0)+' 🟢 · '+(ver.b||0)+' 🔴 de 6 capas</div>';
+  h+='<div class="capas">';
+  (ver.capas||[]).forEach(function(c){ h+='<div class="capa"><span class="dot '+(c.voto||'n')+'"></span>'+esc(c.capa)+'</div>'; });
+  h+='</div></div>';
+
+  // ---- Avizor / Koncorde / ATAS ----
+  var av=e.avizor||{}, kc=e.koncorde||{}, at=e.atas;
+  h+='<div class="card"><h3>Derivados · Avizor (manda)</h3><div class="reads">';
+  h+='<div class="read"><div class="k">Sesgo avizor</div><div class="v '+(av.sesgo==="alcista"?"a":av.sesgo==="bajista"?"b":"n")+'">'+esc(av.sesgo||"s/d")+'</div></div>';
+  var kl=KONC[kc.estado]||kc.estado||"s/d";
+  h+='<div class="read"><div class="k">Aviso Koncorde</div><div class="v">'+esc(kl)+'</div></div>';
+  var fd=(av.funding!=null)?(av.funding*100).toFixed(3)+"%":"s/d";
+  h+='<div class="read"><div class="k">Funding · OI</div><div class="v">'+fd+' · '+(av.oi_chg!=null?(av.oi_chg*100).toFixed(1)+"%":"s/d")+'</div></div>';
+  h+='</div>';
+  if(av.cvd_divergencia){ h+='<div class="small muted" style="margin-top:9px">CVD: '+esc(av.cvd_divergencia)+'</div>'; }
+  if(at && at.veredicto){ h+='<div class="small" style="margin-top:6px">🅰️ <b>ATAS (Binance):</b> '+esc(at.veredicto)+(at.estado==="coinciden"?" ✅":at.estado==="divergen"?" ⚠️":"")+'</div>'; }
+  h+='</div>';
+
+  // ---- Tabla MTF ----
+  var mtf=e.mtf||{}, tfs=["1H","4H","1D","1S","2S","1M"].filter(function(t){return mtf[t];});
+  if(tfs.length){
+    h+='<div class="card"><h3>Técnico multi-TF (MAGO · Bitman)</h3><div class="tbl-scroll"><table><tr><th>TF</th><th>AO</th><th>ADX</th><th>SQZ</th><th>BBWP</th><th>ML RSI</th><th>Koncorde</th></tr>';
+    tfs.forEach(function(t){
+      var v=mtf[t];
+      var aoc=v.ao_color==="verde"?"pos":"neg", sqc=v.sqz_color==="verde"?"pos":"neg";
+      h+='<tr><td>'+t+'</td>'+
+         '<td class="mono '+aoc+'">'+fmt(v.ao)+'</td>'+
+         '<td class="mono">'+fmt(v.adx)+'</td>'+
+         '<td class="mono '+sqc+'">'+fmt(v.sqz)+'</td>'+
+         '<td class="mono">'+(v.bbwp!=null?v.bbwp:"—")+'</td>'+
+         '<td class="small">'+esc(v.ml||"—")+'</td>'+
+         '<td><span class="pill '+cls(v.koncorde)+'">'+esc((KONC[v.koncorde]||v.koncorde||"s/d"))+'</span></td></tr>';
+    });
+    h+='</table></div></div>';
+  }
+
+  // ---- Escáner D/S ----
+  var sc2=e.escaner||[];
+  if(sc2.length){
+    h+='<div class="card"><h3>Escáner · Diario + Semanal (MAGO + Koncorde)</h3><div class="tbl-scroll"><table>'+
+       '<tr><th>Activo</th><th>D · Koncorde</th><th>D · MAGO</th><th>S · Koncorde</th><th>S · MAGO</th></tr>';
+    sc2.forEach(function(r){
+      var d=r.d||{}, s=r.s||{};
+      var canta = (d.koncorde==="compra"||d.koncorde==="cruce_aviso"||d.mago==="LONG");
+      h+='<tr class="'+(canta?"canta":"")+'"><td>'+esc(r.nombre||r.symbol)+'</td>'+
+         '<td><span class="pill '+cls(d.koncorde)+'">'+esc((KONC[d.koncorde]||d.koncorde||"s/d"))+'</span></td>'+
+         '<td><span class="pill '+cls(d.mago)+'">'+esc(d.mago||"s/d")+'</span></td>'+
+         '<td><span class="pill '+cls(s.koncorde)+'">'+esc((KONC[s.koncorde]||s.koncorde||"s/d"))+'</span></td>'+
+         '<td><span class="pill '+cls(s.mago)+'">'+esc(s.mago||"s/d")+'</span></td></tr>';
+    });
+    h+='</table></div><div class="small muted" style="margin-top:8px">Marco dorado = canta (entrada/LONG en Diario).</div></div>';
+  }
+
+  // ---- Liquidaciones ----
+  var lq=e.liquidaciones;
+  if(lq && !lq._pendiente){
+    var maxI=1; (lq.largos||[]).concat(lq.cortos||[]).forEach(function(x){ if(x.intensidad>maxI) maxI=x.intensidad; });
+    function col(arr,dir){
+      var o="";
+      arr.forEach(function(x){
+        var w=Math.max(14, Math.round(60*x.intensidad/maxI));
+        o+='<div class="lvl '+dir+'"><span class="p">'+dollar(x.precio)+'</span><span class="bar" style="width:'+w+'px"></span><span class="lev">'+x.lev+'x</span><span class="d">'+(x.dist_pct>0?"+":"")+x.dist_pct+'%</span></div>';
+      });
+      return o;
+    }
+    h+='<div class="card"><h3>Mapa de liquidaciones (aprox.)</h3>';
+    h+='<div class="liq"><div><h4 class="up">▲ Combustible arriba (cortos)</h4>'+col(lq.cortos||[],"up")+'</div>';
+    h+='<div><h4 class="dn">▼ Combustible abajo (largos)</h4>'+col(lq.largos||[],"dn")+'</div></div>';
+    h+='<div class="priceline">precio '+dollar(lq.precio)+'</div>';
+    h+='<div class="small muted">Aproximación por apalancamiento; suma a la tesis, no la invalida.</div></div>';
+  }
+
+  // ---- Niveles ----
+  var nv=e.niveles||{};
+  if(nv.soporte||nv.resistencia){
+    h+='<div class="card"><h3>Niveles S/R</h3><div class="reads">';
+    h+='<div class="read"><div class="k">Resistencia</div><div class="v b">'+dollar(nv.resistencia)+'</div></div>';
+    h+='<div class="read"><div class="k">Soporte</div><div class="v a">'+dollar(nv.soporte)+'</div></div>';
+    h+='<div class="read"><div class="k">Soporte fuerte</div><div class="v a">'+dollar(nv.sop_fuerte)+'</div></div>';
+    h+='</div></div>';
+  }
+
+  document.getElementById('app').innerHTML=h;
+}
+
+function cargar(){
+  var btn=document.getElementById('refresh'); btn.disabled=true; btn.textContent="…";
+  fetch(JSON_URL+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(function(e){ render(e); })
+    .catch(function(err){
+      document.getElementById('app').innerHTML='<div class="err"><b>No se pudo cargar estado.json</b><br>'+esc(err.message)+'. El bot lo publica cada hora; si acabas de montarlo, espera al próximo run.</div>';
+    })
+    .finally(function(){ btn.disabled=false; btn.textContent="Actualizar"; });
+}
+document.getElementById('refresh').addEventListener('click',cargar);
+cargar();
+setInterval(cargar, 10*60*1000); // auto-refresco cada 10 min
+</script>
+</body>
+</html>
