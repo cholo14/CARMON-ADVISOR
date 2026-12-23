@@ -17,7 +17,8 @@ on:
 concurrency:
   group: carmon-informes
   cancel-in-progress: false
-
+permissions:
+  contents: write
 jobs:
   emitir:
     runs-on: ubuntu-latest
@@ -62,3 +63,14 @@ jobs:
         with:
           path: data/cache
           key: carmon-estado-${{ github.run_id }}
+      - name: Publicar dashboard (estado.json)
+        if: steps.tipo.outputs.tipo != 'escaner'
+        run: |
+          test -f data/estado.json || exit 0
+          mkdir -p docs
+          cp data/estado.json docs/estado.json
+          git config user.name  "carmon-bot"
+          git config user.email "bot@carmon.local"
+          git add docs/estado.json
+          git commit -m "estado $(date -u +%FT%TZ)" || exit 0
+          git push
