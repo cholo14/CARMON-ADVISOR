@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-24T00:03:17.467713Z",
+  "generado": "2026-12-24T00:06:44.391541Z",
   "precio": 47090.78,
   "veredicto": {
     "sesgo": "mixto",
@@ -323,9 +323,9 @@
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 45350.80762946323,
-    "resistencia": 47683.40643988191,
-    "sop_fuerte": 40771.68839640295,
-    "res_fuerte": 51901.337561705564
+    "soporte": 45357.86952955659,
+    "resistencia": 47690.80453582722,
+    "sop_fuerte": 40781.04196783152,
+    "res_fuerte": 51909.30832846699
   }
 }
