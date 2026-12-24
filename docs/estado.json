@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-24T07:12:17.278769Z",
-  "precio": 47729.18,
+  "generado": "2026-12-24T11:17:49.969225Z",
+  "precio": 48254.74,
   "veredicto": {
     "sesgo": "mixto",
     "a": 3,
@@ -34,9 +34,9 @@
   },
   "avizor": {
     "sesgo": "alcista",
-    "funding": 0.0001,
-    "oi_chg": 0.050228214797459536,
-    "cvd_divergencia": "DIVERGENCIA (precio +2.6%): futuros compran pero spot vende → los derivados mandan"
+    "funding": 9.56e-05,
+    "oi_chg": 0.011641394159168872,
+    "cvd_divergencia": "DIVERGENCIA (precio +2.2%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -266,28 +266,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 47729,
+    "precio": 48255,
     "largos": [
       {
-        "precio": 47491,
+        "precio": 48013,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 47013,
+        "precio": 47531,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 46059,
+        "precio": 46566,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 43195,
+        "precio": 43671,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -295,37 +295,37 @@
     ],
     "cortos": [
       {
-        "precio": 47968,
+        "precio": 48496,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 48445,
+        "precio": 48979,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 49400,
+        "precio": 49944,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 52263,
+        "precio": 52839,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5514462871.6710005,
+    "oi_usd": 5577062524.9251,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 47266.90818079375,
-    "resistencia": 48577.339682684564,
-    "sop_fuerte": 41039.47662847489,
-    "res_fuerte": 51983.537833967304
+    "soporte": 47767.3039914397,
+    "resistencia": 49089.52111125599,
+    "sop_fuerte": 40625.81057483255,
+    "res_fuerte": 51779.33411110064
   }
 }
