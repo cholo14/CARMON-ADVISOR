@@ -12,7 +12,7 @@ import json
 
 from . import DATA, load_config
 from .cache import obtener
-from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones, atas_binance, tecnico_mtf, calendario
+from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones, atas_binance, tecnico_mtf, calendario, stablecoins
 from .indicadores import regimen as regimen_mod
 from .indicadores import intermercado as intermercado_mod
 from .indicadores import koncorde as koncorde_mod
@@ -78,7 +78,7 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
 
     for nombre, mod, vel in [("avizor", avizor, "rapido"), ("etf", etf, "lento"), ("macro", macro, "medio"),
                              ("dominancias", dominancias, "medio"), ("liquidez", liquidez, "rapido"),
-                             ("sentimiento", sentimiento, "medio")]:
+                             ("sentimiento", sentimiento, "medio"), ("stablecoins", stablecoins, "medio")]:
         try:
             fn = (lambda: avizor.fetch(informe=informe)) if nombre == "avizor" else mod.fetch
             snap["bloques"][nombre] = obtener(nombre, vel, fn, forzar=forzar)

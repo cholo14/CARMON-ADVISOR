@@ -121,6 +121,29 @@ def generar(informe: str = "diario", snap: dict | None = None) -> dict:
     condiciones = [{"desc": d.get("desc"), "valor": d.get("valor"), "cumple": bool(d.get("cumple"))}
                    for d in (reg.get("detalle") or {}).values()]
     regimen = {"estado": estado_reg, "n": n6, "condiciones": condiciones}
+
+    # ── Flujos / demanda real: ETF spot + stablecoins (confluencia de fondo) ──
+    etf_b = plantilla._b(snap, "etf")
+    etf_out = None
+    if etf_b and not etf_b.get("_error"):
+        n5 = etf_b.get("neto_5d"); nd = etf_b.get("neto_dia")
+        if isinstance(n5, (int, float)):
+            etf_lect = ("demanda institucional comprando (5 días en positivo)" if n5 > 0
+                        else "demanda institucional vendiendo (salidas netas 5 días)" if n5 < 0
+                        else "demanda plana")
+        else:
+            etf_lect = "—"
+        por = etf_b.get("por_etf") or {}
+        top = sorted(((k, v) for k, v in por.items() if isinstance(v, (int, float)) and v),
+                     key=lambda kv: abs(kv[1]), reverse=True)[:3]
+        etf_out = {"neto_dia": nd, "neto_5d": n5, "fecha": etf_b.get("fecha"),
+                   "lectura": etf_lect, "top": [{"etf": k, "flujo": v} for k, v in top]}
+    sc_b = plantilla._b(snap, "stablecoins")
+    stablecoins_out = None
+    if sc_b and not sc_b.get("_error"):
+        stablecoins_out = {"total": sc_b.get("total"), "chg_7d": sc_b.get("chg_7d"),
+                           "chg_30d": sc_b.get("chg_30d"), "lectura": sc_b.get("lectura")}
+
     velas_serie = (plantilla._b(snap, "precio_serie") or {}).get("velas") or []
     _cl = [v[3] for v in velas_serie if len(v) >= 4]
     precio_chg = None
@@ -153,6 +176,8 @@ def generar(informe: str = "diario", snap: dict | None = None) -> dict:
         "onchain": onchain,
         "dominancia": dominancia,
         "regimen": regimen,
+        "etf": etf_out,
+        "stablecoins": stablecoins_out,
         "calendario": plantilla._b(snap, "calendario") or None,
         "veredicto": {
             "sesgo": sesgo, "a": na, "b": nb,
