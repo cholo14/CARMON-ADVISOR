@@ -140,6 +140,7 @@ var KONC = {
 };
 function cls(s){ return (s||"sd").replace("/","").replace(" ",""); }
 function esc(s){ return (s==null?"":String(s)).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+function mdBold(s){ return esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>'); }
 function fmt(n){ return (n==null||isNaN(n))?"—":Number(n).toLocaleString('es-ES'); }
 function dollar(n){ return (n==null||isNaN(n))?"—":"$"+Number(n).toLocaleString('es-ES'); }
 function velasChart(vs,hgt){
@@ -358,7 +359,7 @@ function render(e){
       var fc=RG.estado==='EXPANSIÓN'?'pos':RG.estado==='CONTRACCIÓN'?'neg':'neu';
       h+='<div class="qh-v" style="font-size:17px"><span class="'+fc+'">'+esc(RG.estado)+'</span> <span class="muted mono" style="font-size:13px">'+(RG.n||0)+'/6 · '+fondo+'</span></div>';
     }
-    if(L.regimen_que_es){ h+='<div class="lectura">'+esc(L.regimen_que_es)+'</div>'; }
+    if(L.regimen_que_es){ h+='<div class="lectura">'+mdBold(L.regimen_que_es)+'</div>'; }
     if(DM && (DM.btc_d||DM.usdt_d)){ h+='<div class="small" style="margin-top:9px">Dominancia BTC '+dnum(DM.btc_d)+'% · USDT '+dnum(DM.usdt_d)+'% · '+esc(DM.cuadrante||"")+'</div>'; }
     if(RG && RG.condiciones && RG.condiciones.length){
       var vf=function(c){ var d=c.desc||""; if(/MVRV|SOPR/i.test(d)) return (typeof c.valor==="number"?c.valor.toFixed(2):esc(c.valor||"—")); return (typeof c.valor==="number"?(c.valor*100).toFixed(1)+"%":esc(c.valor||"—")); };
