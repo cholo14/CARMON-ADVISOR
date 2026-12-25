@@ -1,9 +1,9 @@
 {
-  "generado": "2026-12-24T21:56:19.228828Z",
-  "precio": 48573.2,
+  "generado": "2026-12-25T00:00:53.924386Z",
+  "precio": 49199.06,
   "veredicto": {
-    "sesgo": "mixto",
-    "a": 3,
+    "sesgo": "bajista",
+    "a": 2,
     "b": 3,
     "capas": [
       {
@@ -16,7 +16,7 @@
       },
       {
         "capa": "Avizor",
-        "voto": "a"
+        "voto": "n"
       },
       {
         "capa": "On-chain",
@@ -33,15 +33,12 @@
     ]
   },
   "avizor": {
-    "sesgo": "alcista",
-    "funding": 0.0001,
-    "oi_chg": 0.08410849986890279,
-    "cvd_divergencia": "DIVERGENCIA (precio +6.5%): futuros compran pero spot vende → los derivados mandan"
+    "sesgo": "neutral",
+    "funding": null,
+    "oi_chg": null,
+    "cvd_divergencia": "s/d"
   },
-  "atas": {
-    "estado": "parcial",
-    "veredicto": "solo spot Binance (venta); futuros s/d"
-  },
+  "atas": null,
   "koncorde": {
     "estado": "compra"
   },
@@ -113,7 +110,7 @@
       "nombre": "BTC",
       "d": {
         "koncorde": "compra",
-        "mago": "SHORT"
+        "mago": "ESPERAR"
       },
       "s": {
         "koncorde": "debil",
@@ -173,7 +170,7 @@
       "nombre": "SOL",
       "d": {
         "koncorde": "compra",
-        "mago": "SHORT"
+        "mago": "ESPERAR"
       },
       "s": {
         "koncorde": "debil",
@@ -233,7 +230,7 @@
       "nombre": "SUI",
       "d": {
         "koncorde": "cruce_aviso",
-        "mago": "SHORT"
+        "mago": "ESPERAR"
       },
       "s": {
         "koncorde": "neutral",
@@ -266,28 +263,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 48573,
+    "precio": 49199,
     "largos": [
       {
-        "precio": 48330,
+        "precio": 48953,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 47845,
+        "precio": 48461,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 46873,
+        "precio": 47477,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 43959,
+        "precio": 44525,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -295,37 +292,37 @@
     ],
     "cortos": [
       {
-        "precio": 48816,
+        "precio": 49445,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 49302,
+        "precio": 49937,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 50273,
+        "precio": 50921,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 53188,
+        "precio": 53873,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5587133307.8001995,
+    "oi_usd": null,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 47595.80896813722,
-    "resistencia": 51510.97564211399,
-    "sop_fuerte": 40475.55361040499,
-    "res_fuerte": 55608.47727640186
+    "soporte": 49092.42176415472,
+    "resistencia": 52161.85085096075,
+    "sop_fuerte": 47591.3186930499,
+    "res_fuerte": 52161.85085096075
   }
 }
