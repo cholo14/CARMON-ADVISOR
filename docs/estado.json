@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-25T02:16:43.642278Z",
-  "precio": 49519.2,
+  "generado": "2026-12-25T05:45:20.040416Z",
+  "precio": 49746.91,
   "veredicto": {
     "sesgo": "alcista",
     "a": 3,
@@ -35,8 +35,8 @@
   "avizor": {
     "sesgo": "alcista",
     "funding": 5.841e-05,
-    "oi_chg": 0.08301511044813692,
-    "cvd_divergencia": "DIVERGENCIA (precio +7.7%): futuros compran pero spot vende → los derivados mandan"
+    "oi_chg": 0.04451760689359796,
+    "cvd_divergencia": "DIVERGENCIA (precio +4.4%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -47,50 +47,50 @@
   },
   "mtf": {
     "1H": {
-      "ao": 1214.5,
-      "ao_color": "verde",
-      "adx": 34.0,
-      "sqz": 1222.4,
+      "ao": 1098.9,
+      "ao_color": "rojo",
+      "adx": 35.0,
+      "sqz": 434.9,
       "sqz_color": "verde",
-      "bbwp": 91.0,
+      "bbwp": 23.0,
       "ml": "alcista (fuerza)",
-      "koncorde": "compra"
+      "koncorde": "neutral"
     },
     "4H": {
-      "ao": 1255.1,
+      "ao": 2392.7,
       "ao_color": "verde",
-      "adx": 28.1,
-      "sqz": 1617.6,
+      "adx": 35.2,
+      "sqz": 2310.6,
       "sqz_color": "verde",
-      "bbwp": 81.0,
+      "bbwp": 61.0,
       "ml": "neutral",
       "koncorde": "compra"
     },
     "1D": {
-      "ao": -4611.1,
+      "ao": -3775.8,
       "ao_color": "verde",
-      "adx": 37.8,
-      "sqz": -347.5,
-      "sqz_color": "rojo",
-      "bbwp": 73.0,
+      "adx": 35.4,
+      "sqz": 310.1,
+      "sqz_color": "verde",
+      "bbwp": 78.0,
       "ml": "neutral",
       "koncorde": "compra"
     },
     "1S": {
-      "ao": -18656.1,
+      "ao": -18651.2,
       "ao_color": "rojo",
       "adx": 33.7,
-      "sqz": -16133.0,
+      "sqz": -16079.6,
       "sqz_color": "rojo",
       "bbwp": 97.0,
       "ml": "bajista (débil)",
       "koncorde": "debil"
     },
     "2S": {
-      "ao": -19905.5,
+      "ao": -19900.6,
       "ao_color": "rojo",
       "adx": 23.8,
-      "sqz": -5210.1,
+      "sqz": -5155.6,
       "sqz_color": "rojo",
       "bbwp": 92.0,
       "ml": "neutral",
@@ -100,7 +100,7 @@
       "ao": -10319.8,
       "ao_color": "rojo",
       "adx": 22.8,
-      "sqz": -36712.1,
+      "sqz": -36658.8,
       "sqz_color": "rojo",
       "bbwp": 52.0,
       "ml": "bajista (débil)",
@@ -266,28 +266,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 49519,
+    "precio": 49747,
     "largos": [
       {
-        "precio": 49272,
+        "precio": 49498,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 48776,
+        "precio": 49001,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 47786,
+        "precio": 48006,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 44815,
+        "precio": 45021,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -295,37 +295,37 @@
     ],
     "cortos": [
       {
-        "precio": 49767,
+        "precio": 49996,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 50262,
+        "precio": 50493,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 51252,
+        "precio": 51488,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 54224,
+        "precio": 54473,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5675551964.2485,
+    "oi_usd": 5746472059.469701,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 47492.330461268706,
-    "resistencia": 51855.42769773482,
-    "sop_fuerte": 47492.330461268706,
-    "res_fuerte": 55788.4091770564
+    "soporte": 49166.433806180714,
+    "resistencia": 51385.03018675621,
+    "sop_fuerte": 47881.28246026606,
+    "res_fuerte": 57083.06297836235
   }
 }
