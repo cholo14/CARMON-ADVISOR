@@ -544,6 +544,9 @@ def _macro_tg(snap) -> str:
     e = etf.get("neto_5d")
     if isinstance(e, (int, float)):
         partes.append(f"ETF 5d {e:+.0f}M")
+    sc7 = _b(snap, "stablecoins").get("chg_7d")
+    if isinstance(sc7, (int, float)):
+        partes.append(f"stables 7d {sc7 * 100:+.1f}%")
     ob = inter.get("oro_btc") or {}
     if isinstance(ob.get("tend"), str):
         partes.append(f"reloj oro/BTC {ob.get('tend')}")
