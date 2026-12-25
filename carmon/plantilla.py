@@ -553,6 +553,23 @@ def _macro_tg(snap) -> str:
     return "🌐 " + " · ".join(partes) if partes else ""
 
 
+def _flujos_tg(snap) -> str:
+    """Línea compacta de demanda real: ETF spot + oferta de stablecoins."""
+    etf = _b(snap, "etf"); sc = _b(snap, "stablecoins"); partes = []
+    nd, n5 = etf.get("neto_dia"), etf.get("neto_5d")
+    et = []
+    if isinstance(nd, (int, float)):
+        et.append(f"hoy {nd:+.0f}M")
+    if isinstance(n5, (int, float)):
+        et.append(f"5d {n5:+.0f}M")
+    if et:
+        partes.append("ETF " + " · ".join(et))
+    sc7 = sc.get("chg_7d")
+    if isinstance(sc7, (int, float)):
+        partes.append(f"stables 7d {sc7 * 100:+.1f}%")
+    return "💵 **Flujos:** " + " · ".join(partes) if partes else ""
+
+
 def _calendario_tg(snap) -> str:
     cal = _b(snap, "calendario")
     prox = (cal.get("proximos") or []) if cal else []
@@ -758,6 +775,7 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
         _atas_tg(snap),
         _opciones_tg(snap),
         _onchain_tg(snap),
+        _flujos_tg(snap),
         _reloj_tg(snap),
         _niveles_dist_tg(snap),
         _calendario_tg(snap),
