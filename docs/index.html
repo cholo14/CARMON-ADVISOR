@@ -272,7 +272,8 @@ function render(e){
   if(ETF || SC){
     var mm=function(x){ if(x==null||isNaN(x)) return "—"; return (x>=0?'+':'-')+'$'+Math.abs(x).toLocaleString('es-ES',{maximumFractionDigits:0})+' M'; };
     var bb=function(x){ if(x==null||isNaN(x)) return "—"; return '$'+(x/1e9).toLocaleString('es-ES',{maximumFractionDigits:1})+' B'; };
-    var pc=function(x){ if(x==null||isNaN(x)) return "—"; return (x>=0?'+':'')+(x*100).toFixed(1)+'%'; };
+    var pc=function(x){ if(x==null||isNaN(x)) return "—"; return (Math.abs(x)<0.0005?'':(x>=0?'+':''))+(x*100).toFixed(1)+'%'; };
+    var pcls=function(x){ if(x==null||isNaN(x)||Math.abs(x)<0.0005) return 'muted'; return x>0?'pos':'neg'; };
     h+='<div class="card"><h3>Flujos · demanda real</h3>';
     if(ETF){
       h+='<div class="reads">';
@@ -288,8 +289,8 @@ function render(e){
     if(SC){
       h+='<div class="reads"'+(ETF?' style="margin-top:12px"':'')+'>';
       h+='<div class="read"><div class="k">Stablecoins · oferta</div><div class="v mono">'+bb(SC.total)+'</div></div>';
-      h+='<div class="read"><div class="k">7 días</div><div class="v mono '+(SC.chg_7d>=0?'pos':'neg')+'">'+pc(SC.chg_7d)+'</div></div>';
-      h+='<div class="read"><div class="k">30 días</div><div class="v mono '+(SC.chg_30d>=0?'pos':'neg')+'">'+pc(SC.chg_30d)+'</div></div>';
+      h+='<div class="read"><div class="k">7 días</div><div class="v mono '+pcls(SC.chg_7d)+'">'+pc(SC.chg_7d)+'</div></div>';
+      h+='<div class="read"><div class="k">30 días</div><div class="v mono '+pcls(SC.chg_30d)+'">'+pc(SC.chg_30d)+'</div></div>';
       h+='</div>';
       h+='<div class="lectura">'+esc(SC.lectura)+'</div>';
     }
