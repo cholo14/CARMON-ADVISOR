@@ -45,6 +45,88 @@ def generar(informe: str = "diario", snap: dict | None = None) -> dict:
     mtf = plantilla._b(snap, "tecnico_mtf")
     at = plantilla._b(snap, "atas")
 
+    # ── Voz accionable + lecturas (como el informe de Telegram) ──
+    estado_reg, n6 = plantilla._estado(snap)
+    try:
+        cambios = plantilla._cambios_tg(snap, "dashboard")   # caché propia, no pisa los informes
+    except Exception:  # noqa: BLE001
+        cambios = ""
+    fl = av.get("funding_lectura")
+    funding_lect = {"neutral": "sin tensión de apalancamiento",
+                    "ligero": "sesgo ligero, sin tensión",
+                    "cargado": "⚠️ apalancamiento tenso, riesgo de barrido"}.get(fl, "—")
+    oi = av.get("oi_chg_24h")
+    oi_lect = ("respaldado: entra dinero nuevo" if isinstance(oi, (int, float)) and oi > 0.01
+               else "desapalancando: se cierran posiciones" if isinstance(oi, (int, float)) and oi < -0.01
+               else "plano")
+    try:
+        ciclo_flujo = plantilla._molina_veredicto(snap)
+    except Exception:  # noqa: BLE001
+        ciclo_flujo = None
+    lecturas = {
+        "que_hago": plantilla._que_hago(snap),
+        "cambios": cambios,
+        "regimen": f"{estado_reg} ({n6}/6)",
+        "regimen_que_es": plantilla._que_es_regimen(estado_reg),
+        "avizor_canto": av.get("cvd_divergencia"),
+        "funding": funding_lect,
+        "oi": oi_lect,
+        "ciclo_flujo": ciclo_flujo,
+    }
+
+    # ── Escenarios A/B/C + Plan (mismo motor que el informe) ──
+    def _z(k):
+        zz = sr.get(k) if sr else None
+        return plantilla._dolar(zz["precio"]) if zz else "s/d"
+
+    escenarios = None
+    if sr:
+        if sesgo == "alcista":
+            escenarios = {"sesgo": sesgo,
+                "A": f"aguantar sobre {_z('sop_cerca')} y superar {_z('res_cerca')} → objetivo {_z('res_fuerte')}",
+                "B": f"rechazo en {_z('res_cerca')} → corrección a {_z('sop_cerca')} (zona de compra)",
+                "C": f"perder {_z('sop_fuerte')} con fuerza → tesis alcista anulada"}
+        elif sesgo == "bajista":
+            escenarios = {"sesgo": sesgo,
+                "A": f"perder {_z('sop_cerca')} → objetivo {_z('sop_fuerte')}",
+                "B": f"defensa de {_z('sop_cerca')} → rebote a {_z('res_cerca')} (sin cambio de fondo)",
+                "C": f"recuperar {_z('res_fuerte')} con fuerza → tesis bajista anulada"}
+        else:
+            escenarios = {"sesgo": sesgo,
+                "A": f"rango entre {_z('sop_cerca')} (soporte) y {_z('res_cerca')} (resistencia)",
+                "B": f"ruptura alcista sobre {_z('res_cerca')} → {_z('res_fuerte')}",
+                "C": f"ruptura bajista bajo {_z('sop_cerca')} → {_z('sop_fuerte')}"}
+    try:
+        plan_base = plantilla._directriz(snap)
+    except Exception:  # noqa: BLE001
+        plan_base = ""
+    if sr and sesgo == "alcista":
+        plan_extra = f"Acumular por tramos en {_z('sop_cerca')}; invalidación {_z('sop_fuerte')}. No perseguir sobre {_z('res_cerca')}."
+    elif sr and sesgo == "bajista":
+        plan_extra = f"Preservar liquidez; DCA spot solo en soportes fuertes ({_z('sop_fuerte')}). Nada de cuchillos."
+    elif sr:
+        plan_extra = f"Operar el rango {_z('sop_cerca')}–{_z('res_cerca')}; esperar ruptura confirmada."
+    else:
+        plan_extra = "Esperar confirmación de estructura."
+    plan = (plan_base + " " + plan_extra).replace("**", "").strip()
+
+    # ── On-chain, dominancia, régimen (detalle), % del día ──
+    oc = plantilla._b(snap, "onchain"); se = plantilla._b(snap, "sentimiento")
+    onchain = {"coste_sth": oc.get("coste_sth"), "coste_lth": oc.get("coste_lth"),
+               "sopr": oc.get("lth_sopr_7d"), "mvrv": oc.get("young_mvrv_7d"),
+               "fng": se.get("fng"), "fng_clasif": se.get("clasif")}
+    dom = plantilla._b(snap, "dominancias")
+    dominancia = {"btc_d": dom.get("btc_d"), "usdt_d": dom.get("usdt_d"), "cuadrante": dom.get("cuadrante")}
+    reg = plantilla._b(snap, "regimen")
+    condiciones = [{"desc": d.get("desc"), "valor": d.get("valor"), "cumple": bool(d.get("cumple"))}
+                   for d in (reg.get("detalle") or {}).values()]
+    regimen = {"estado": estado_reg, "n": n6, "condiciones": condiciones}
+    velas_serie = (plantilla._b(snap, "precio_serie") or {}).get("velas") or []
+    _cl = [v[3] for v in velas_serie if len(v) >= 4]
+    precio_chg = None
+    if len(_cl) >= 2 and _cl[-2]:
+        precio_chg = _cl[-1] / _cl[-2] - 1
+
     def _zona(z):
         return z["precio"] if z else None
 
@@ -63,6 +145,15 @@ def generar(informe: str = "diario", snap: dict | None = None) -> dict:
     return {
         "generado": dt.datetime.utcnow().isoformat() + "Z",
         "precio": precio,
+        "precio_chg": precio_chg,
+        "precio_serie": velas_serie,
+        "lecturas": lecturas,
+        "escenarios": escenarios,
+        "plan": plan,
+        "onchain": onchain,
+        "dominancia": dominancia,
+        "regimen": regimen,
+        "calendario": plantilla._b(snap, "calendario") or None,
         "veredicto": {
             "sesgo": sesgo, "a": na, "b": nb,
             "capas": [{"capa": c, "voto": v} for c, v in votos],

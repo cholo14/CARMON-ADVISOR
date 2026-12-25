@@ -12,7 +12,7 @@ import json
 
 from . import DATA, load_config
 from .cache import obtener
-from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones, atas_binance, tecnico_mtf
+from .fetchers import precio, avizor, onchain, etf, macro, dominancias, liquidez, sentimiento, opciones, atas_binance, tecnico_mtf, calendario
 from .indicadores import regimen as regimen_mod
 from .indicadores import intermercado as intermercado_mod
 from .indicadores import koncorde as koncorde_mod
@@ -56,6 +56,14 @@ def recoger(forzar: bool = False, onchain_manual: tuple[float, float] | None = N
                                                  lambda: tecnico_mtf.fetch(), forzar=forzar)
     except Exception as e:  # noqa: BLE001
         snap["bloques"]["tecnico_mtf"] = {"_error": str(e)[:120]}
+
+    try:   # Calendario macro + cripto (próximos catalizadores + backtest "qué pasó")
+        velas_d = obtener("precio_btc_1d_cal", "lento", lambda: precio.fetch(interval="1d", limit=70), forzar=forzar)
+        closes = {dt.datetime.utcfromtimestamp(x["t"] / 1000).date().isoformat(): x["close"] for x in velas_d}
+        snap["bloques"]["calendario"] = calendario.fetch(closes=closes)
+        snap["bloques"]["precio_serie"] = {"velas": [[round(x["open"], 1), round(x["high"], 1), round(x["low"], 1), round(x["close"], 1)] for x in velas_d][-45:]}
+    except Exception as e:  # noqa: BLE001
+        snap["bloques"]["calendario"] = {"_error": str(e)[:120]}
 
     if onchain_manual:
         oc = onchain.manual(*onchain_manual)

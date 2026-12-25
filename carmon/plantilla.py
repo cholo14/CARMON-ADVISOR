@@ -550,6 +550,31 @@ def _macro_tg(snap) -> str:
     return "🌐 " + " · ".join(partes) if partes else ""
 
 
+def _calendario_tg(snap) -> str:
+    cal = _b(snap, "calendario")
+    prox = (cal.get("proximos") or []) if cal else []
+    altos = [e for e in prox if e.get("impacto") == "alto"][:3]
+    if not altos:
+        return ""
+    return "📅 **Próximo macro:** " + " · ".join(f"{e['evento']} (en {e['en']}d)" for e in altos)
+
+
+def _calendario_md(snap) -> str:
+    cal = _b(snap, "calendario")
+    if not cal or not cal.get("proximos"):
+        return ""
+    filas = ""
+    for e in cal["proximos"][:6]:
+        ic = "🔴" if e["impacto"] == "alto" else "🟠"
+        filas += f"| en {e['en']}d | {e['evento']} | {ic} {e['impacto']} | {e['tipo']} |\n"
+    out = ("## 📅 Calendario — próximos catalizadores\n\n"
+           "| Cuándo | Evento | Impacto | Tipo |\n|---|---|---|---|\n" + filas)
+    alto = next((e for e in cal["proximos"] if e.get("impacto") == "alto"), None)
+    if alto and alto.get("reaccion"):
+        out += f"\n> **Ojo con {alto['evento']} (en {alto['en']}d):** {alto['reaccion']}\n"
+    return out
+
+
 def _unir(*lineas) -> str:
     return "\n".join(l for l in lineas if l)
 
@@ -711,6 +736,7 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
 
 > **Lectura:** entradas = demanda institucional; salidas sostenidas = dinero cauto.
 
+{_calendario_md(snap)}
 {_confluencia_md(snap)}
 {_koncorde_spot(snap)}
 {_escenarios_md(snap)}
@@ -731,6 +757,7 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
         _onchain_tg(snap),
         _reloj_tg(snap),
         _niveles_dist_tg(snap),
+        _calendario_tg(snap),
         "_Cero apalancamiento._",
     )
     return {"pdf": pdf, "telegram": tg}
@@ -786,6 +813,7 @@ Flujos ETF — neto 5 días: {_r(etf.get('neto_5d'), 1)} M$.
 {_reloj_md(snap)}
 > **Lectura:** correlación alta con bolsa USA = si Wall Street corrige, BTC acompaña. ETF en salidas = sin viento de cola institucional.
 
+{_calendario_md(snap)}
 {_confluencia_md(snap)}
 {_koncorde_spot(snap, "koncorde_1w", tf="semanal")}
 {_escenarios_md(snap)}
@@ -808,6 +836,7 @@ Flujos ETF — neto 5 días: {_r(etf.get('neto_5d'), 1)} M$.
         _macro_tg(snap),
         _spot_tg(snap).strip(),
         _niveles_dist_tg(snap),
+        _calendario_tg(snap),
     )
     return {"pdf": pdf, "telegram": tg}
 
