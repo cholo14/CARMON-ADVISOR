@@ -9,9 +9,9 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0E1512; --bg2:#131C18; --surface:#17221D; --surface2:#1C2822;
-  --line:#26332C; --line2:#33473E; --gold:#EAD98A; --gold-ink:#1A2621;
-  --green:#6FBF8E; --red:#E39A9A; --amber:#E9C46A; --text:#ECE7D6; --muted:#8A978E;
+  --bg:#0A0A0A; --bg2:#121212; --surface:#161616; --surface2:#1D1D1D;
+  --line:#262626; --line2:#363636; --gold:#D9B872; --gold-ink:#1A1507;
+  --green:#4FC98A; --red:#E5616B; --amber:#E9C46A; --text:#ECE7D6; --muted:#8C8C82;
   --sans:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
 }
 *{box-sizing:border-box}
@@ -23,11 +23,21 @@ a{color:var(--gold)}
 
 /* header */
 header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.logo{width:40px;height:40px;border-radius:11px;background:#22402F;display:flex;align-items:center;justify-content:center;flex:none}
+.logo{width:40px;height:40px;border-radius:11px;background:#2A2410;display:flex;align-items:center;justify-content:center;flex:none}
 .brand{font-size:21px;font-weight:700;letter-spacing:.01em}
 .brand .tag{font-family:var(--mono);font-size:10px;color:var(--gold-ink);background:var(--gold);border-radius:5px;padding:2px 7px;margin-left:7px;vertical-align:middle}
 .price{margin-left:auto;text-align:right}
-.price b{font-family:var(--mono);font-size:20px}
+.price b{font-family:var(--mono);font-size:20px;color:var(--gold)}
+.fresh{font-size:9px;margin-right:5px;vertical-align:middle}
+.fresh.pos{color:var(--green)} .fresh.neu{color:var(--amber)} .fresh.neg{color:var(--red)}
+.titular{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:10px;line-height:1.35}
+.spark{padding:12px 15px}
+.spark-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.spark-head .mono{font-size:12px}
+details.leyenda{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:12px 15px}
+details.leyenda summary{cursor:pointer;font-size:12px;font-family:var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+details.leyenda .d{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.8}
+details.leyenda .d b{color:var(--text)}
 .price small{display:block;color:var(--muted);font-size:11px;font-family:var(--mono)}
 .btn{background:var(--gold);color:var(--gold-ink);border:none;border-radius:8px;padding:8px 13px;font-weight:600;font-size:13px;cursor:pointer;font-family:var(--sans)}
 .btn:disabled{opacity:.5;cursor:wait}
@@ -38,7 +48,7 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .small{font-size:12px}
 
 /* veredicto hero */
-.hero{background:linear-gradient(160deg,var(--surface2),var(--surface));border:1px solid var(--line2)}
+.hero{background:linear-gradient(160deg,#17140B,#161616);border:1px solid var(--line2)}
 .hero .sesgo{font-size:30px;font-weight:700;letter-spacing:.02em;margin:2px 0 4px}
 .hero .sesgo.alcista{color:var(--green)} .hero .sesgo.bajista{color:var(--red)} .hero .sesgo.mixto{color:var(--amber)}
 .hero .score{font-family:var(--mono);color:var(--muted);font-size:13px}
@@ -46,6 +56,23 @@ header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom
 .capa{display:flex;align-items:center;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px}
 .dot{width:9px;height:9px;border-radius:50%;flex:none}
 .dot.a{background:var(--green)} .dot.b{background:var(--red)} .dot.n{background:var(--amber)}
+
+/* cabecera accionable (voz del informe) */
+.cabecera{background:linear-gradient(160deg,#1E1808,#161616);border:1px solid #4A3F1C}
+.qh-k{font-size:10px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.qh-v{font-size:19px;font-weight:700;margin-top:4px;line-height:1.3}
+.cambio{margin-top:11px;font-size:13px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.cambio b{color:var(--gold)}
+.lectura{font-size:12px;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* escenarios A/B/C + plan */
+.esc{display:flex;gap:10px;align-items:flex-start;margin-bottom:9px;font-size:13px}
+.ek{font-family:var(--mono);font-weight:700;font-size:12px;border-radius:6px;padding:3px 9px;flex:none}
+.ek.a{background:rgba(217,184,114,.15);color:var(--gold);border:1px solid #6a5a2e}
+.ek.n{background:rgba(233,196,106,.12);color:var(--amber);border:1px solid #7a5f2e}
+.ek.b{background:rgba(229,97,107,.12);color:var(--red);border:1px solid #7a3b3b}
+.plan{margin-top:11px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px}
+.plan .qh-k{display:block;margin-bottom:4px}
 
 /* fila lecturas */
 .reads{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
@@ -115,6 +142,26 @@ function cls(s){ return (s||"sd").replace("/","").replace(" ",""); }
 function esc(s){ return (s==null?"":String(s)).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
 function fmt(n){ return (n==null||isNaN(n))?"—":Number(n).toLocaleString('es-ES'); }
 function dollar(n){ return (n==null||isNaN(n))?"—":"$"+Number(n).toLocaleString('es-ES'); }
+function velasChart(vs,hgt){
+  if(!vs||vs.length<2) return '';
+  vs=vs.slice(-30);
+  var lows=vs.map(function(v){return v[2];}), highs=vs.map(function(v){return v[1];});
+  var mn=Math.min.apply(null,lows), mx=Math.max.apply(null,highs), rg=(mx-mn)||1;
+  var n=vs.length, cw=14, w=n*cw, bw=7, pad=hgt*0.10;
+  function y(p){ return pad+(hgt-2*pad)-((p-mn)/rg)*(hgt-2*pad); }
+  var s='';
+  vs.forEach(function(v,i){
+    var o=v[0],hi=v[1],lo=v[2],c=v[3];
+    var x=i*cw+cw/2;
+    var col=c>=o?'var(--green)':'var(--red)';
+    var yo=y(o),yc=y(c),yh=y(hi),yl=y(lo);
+    var top=Math.min(yo,yc), bh=Math.max(2,Math.abs(yc-yo));
+    s+='<line x1="'+x.toFixed(1)+'" y1="'+yh.toFixed(1)+'" x2="'+x.toFixed(1)+'" y2="'+yl.toFixed(1)+'" stroke="'+col+'" stroke-width="1.4"/>';
+    s+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw+'" height="'+bh.toFixed(1)+'" fill="'+col+'" rx="1"/>';
+  });
+  return '<svg viewBox="0 0 '+w+' '+hgt+'" preserveAspectRatio="none" style="width:100%;height:'+hgt+'px;display:block">'+s+'</svg>';
+}
+function fechaCorta(iso){ var m=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic']; var p=(iso||'').split('-'); return p.length<3?iso:(parseInt(p[2],10)+' '+(m[parseInt(p[1],10)-1]||'')); }
 function hace(iso){
   if(!iso) return "";
   var t=new Date(iso), m=Math.round((Date.now()-t)/60000);
@@ -129,17 +176,63 @@ function votoLabel(v){ return v==="a"?"🟢":v==="b"?"🔴":"🟠"; }
 
 function render(e){
   document.getElementById('px').textContent = dollar(e.precio);
-  document.getElementById('updated').textContent = "actualizado "+hace(e.generado);
+  var pxc=e.precio_chg;
+  document.getElementById('pxsub').innerHTML = 'BTC/USDT'+(pxc!=null?' · <span class="'+(pxc>=0?'pos':'neg')+'">'+(pxc>=0?'+':'')+(pxc*100).toFixed(1)+'%</span>':'');
+  var mins=(Date.now()-new Date(e.generado))/60000;
+  var fcls=isNaN(mins)?'neu':mins<120?'pos':mins<360?'neu':'neg';
+  document.getElementById('updated').innerHTML='<span class="fresh '+fcls+'">●</span>actualizado '+hace(e.generado);
   var h="";
+  var L=e.lecturas||{};
+  // dirección corto vs fondo (para titular y lectura MTF)
+  var mtf=e.mtf||{};
+  function tfdir(v){ var k=v.koncorde; if(k==='compra'||k==='cruce_aviso')return 1; if(k==='venta'||k==='bajista_fuerte')return -1; return v.ao_color==='verde'?1:(v.ao_color==='rojo'?-1:0); }
+  function grp(ts){ var s=0,n=0; ts.forEach(function(t){ if(mtf[t]){s+=tfdir(mtf[t]);n++;} }); return n?(s>0?'verde':s<0?'rojo':'mixto'):'s/d'; }
+  var corto=grp(['1H','4H']), fondo=grp(['1S','2S','1M']);
+
+  // ---- Cabecera accionable (Qué hago · Qué cambió) ----
+  if(L.que_hago){
+    h+='<div class="card cabecera">';
+    var sg=(e.veredicto&&e.veredicto.sesgo)||'', rgE=(e.regimen&&e.regimen.estado)||'';
+    var tit = sg==='bajista'?(corto==='verde'?'Tendencia bajista de fondo con rebote técnico en marcha':'Tendencia bajista alineada')
+            : sg==='alcista'?('Tendencia alcista'+(corto==='rojo'?' con corrección en marcha':' alineada'))
+            : 'Mercado sin sesgo claro, en rango';
+    if(rgE) tit+=' · fondo '+rgE;
+    h+='<div class="titular">'+esc(tit)+'</div>';
+    h+='<div class="qh-k">🧭 Qué hago hoy</div><div class="qh-v">'+esc(L.que_hago)+'</div>';
+    if(L.cambios){
+      var cb=String(L.cambios).replace(/^🔀\s*/,'').replace(/\*\*Cambió:\*\*\s*/,'').replace(/\*\*/g,'');
+      h+='<div class="cambio">🔀 <b>Cambió:</b> '+esc(cb)+'</div>';
+    }
+    h+='</div>';
+  }
+
+  // ---- Mini velas precio ----
+  var S=e.precio_serie;
+  if(S && S.length>=2){
+    var cN=S[S.length-1][3], c0=S[Math.max(0,S.length-30)][3], d60=(cN/c0-1)*100;
+    var nv=Math.min(S.length,30);
+    h+='<div class="card spark"><div class="spark-head"><span class="muted small mono">BTC · '+nv+' velas (1D)</span><span class="mono '+(d60>=0?'pos':'neg')+'">'+(d60>=0?'+':'')+d60.toFixed(1)+'%</span></div>'+velasChart(S,70)+'</div>';
+  }
 
   // ---- Veredicto hero ----
   var ver=e.veredicto||{}, sc=sesgoClass(ver.sesgo);
   h+='<div class="card hero"><h3>Veredicto de confluencia</h3>';
   h+='<div class="sesgo '+sc+'">'+esc((ver.sesgo||"s/d").toUpperCase())+'</div>';
-  h+='<div class="score">'+(ver.a||0)+' 🟢 · '+(ver.b||0)+' 🔴 de 6 capas</div>';
+  h+='<div class="score">'+(ver.a||0)+' 🟢 · '+(ver.b||0)+' 🔴 de 6 capas'+(L.regimen?' · régimen '+esc(L.regimen):'')+'</div>';
   h+='<div class="capas">';
   (ver.capas||[]).forEach(function(c){ h+='<div class="capa"><span class="dot '+(c.voto||'n')+'"></span>'+esc(c.capa)+'</div>'; });
   h+='</div></div>';
+
+  // ---- Tesis & escenarios A/B/C + Plan ----
+  var ESC=e.escenarios;
+  if(ESC){
+    h+='<div class="card"><h3>Tesis & escenarios</h3>';
+    h+='<div class="esc"><span class="ek a">A</span><div><b>Principal:</b> '+esc(ESC.A)+'</div></div>';
+    h+='<div class="esc"><span class="ek n">B</span><div><b>Alternativo:</b> '+esc(ESC.B)+'</div></div>';
+    h+='<div class="esc"><span class="ek b">C</span><div><b>Invalidación:</b> '+esc(ESC.C)+'</div></div>';
+    if(e.plan){ h+='<div class="plan"><span class="qh-k">🧭 Plan</span>'+esc(e.plan)+'</div>'; }
+    h+='</div>';
+  }
 
   // ---- Avizor / Koncorde / ATAS ----
   var av=e.avizor||{}, kc=e.koncorde||{}, at=e.atas;
@@ -150,9 +243,28 @@ function render(e){
   var fd=(av.funding!=null)?(av.funding*100).toFixed(3)+"%":"s/d";
   h+='<div class="read"><div class="k">Funding · OI</div><div class="v">'+fd+' · '+(av.oi_chg!=null?(av.oi_chg*100).toFixed(1)+"%":"s/d")+'</div></div>';
   h+='</div>';
+  if(L.funding||L.oi){ h+='<div class="lectura">Funding: '+esc(L.funding||'—')+' · OI: '+esc(L.oi||'—')+'</div>'; }
   if(av.cvd_divergencia){ h+='<div class="small muted" style="margin-top:9px">CVD: '+esc(av.cvd_divergencia)+'</div>'; }
   if(at && at.veredicto){ h+='<div class="small" style="margin-top:6px">🅰️ <b>ATAS (Binance):</b> '+esc(at.veredicto)+(at.estado==="coinciden"?" ✅":at.estado==="divergen"?" ⚠️":"")+'</div>'; }
   h+='</div>';
+  if(L.ciclo_flujo){ h+='<div class="card"><h3>Ciclo &amp; flujo (Molina)</h3><div class="small">'+esc(L.ciclo_flujo)+'</div></div>'; }
+
+  // ---- On-chain ----
+  var OC=e.onchain;
+  if(OC && (OC.coste_sth!=null || OC.sopr!=null)){
+    var n2=function(x){ return (x==null||isNaN(x))?"—":Number(x).toFixed(2); };
+    h+='<div class="card"><h3>On-chain · quién vende y dónde está el suelo</h3><div class="reads">';
+    h+='<div class="read"><div class="k">Coste STH · invalidación</div><div class="v">'+dollar(OC.coste_sth)+'</div></div>';
+    h+='<div class="read"><div class="k">Coste LTH · suelo holders</div><div class="v">'+dollar(OC.coste_lth)+'</div></div>';
+    h+='<div class="read"><div class="k">SOPR · MVRV</div><div class="v">'+n2(OC.sopr)+' · '+n2(OC.mvrv)+'</div></div>';
+    h+='</div>';
+    var ol=[];
+    if(OC.sopr!=null) ol.push('<b>SOPR '+n2(OC.sopr)+'</b> = '+(OC.sopr<1?'los holders NO venden en pérdidas':'toma de ganancias en marcha'));
+    if(OC.mvrv!=null) ol.push('<b>MVRV '+n2(OC.mvrv)+'</b> = '+(OC.mvrv<1?'BTC bajo su coste medio (frío, no caro)':OC.mvrv>1.5?'sobre su coste medio (caro)':'zona media'));
+    if(ol.length) h+='<div class="lectura">'+ol.join(' · ')+'. El coste STH es la bisagra: perderlo con fuerza invalida; el coste LTH es el suelo de los holders de ciclo.</div>';
+    if(OC.fng!=null){ h+='<div class="lectura">Fear &amp; Greed '+OC.fng+' ('+esc(OC.fng_clasif||"")+')'+(OC.fng<=25?' → miedo = contrarian alcista':OC.fng>=75?' → euforia = contrarian bajista':'')+'</div>'; }
+    h+='</div>';
+  }
 
   // ---- Tabla MTF ----
   var mtf=e.mtf||{}, tfs=["1H","4H","1D","1S","2S","1M"].filter(function(t){return mtf[t];});
@@ -169,7 +281,12 @@ function render(e){
          '<td class="small">'+esc(v.ml||"—")+'</td>'+
          '<td><span class="pill '+cls(v.koncorde)+'">'+esc((KONC[v.koncorde]||v.koncorde||"s/d"))+'</span></td></tr>';
     });
-    h+='</table></div></div>';
+    var mtfread=(corto==='verde'&&fondo==='rojo')?'corto (1H/4H) en verde, fondo (1S/1M) en rojo → rebote dentro de tendencia bajista'
+      :(corto==='rojo'&&fondo==='verde')?'corto en rojo, fondo en verde → corrección dentro de tendencia alcista'
+      :(corto==='verde'&&fondo==='verde')?'corto y fondo en verde → tendencia alcista alineada'
+      :(corto==='rojo'&&fondo==='rojo')?'corto y fondo en rojo → tendencia bajista alineada'
+      :'señales mixtas entre corto plazo y fondo';
+    h+='</table></div><div class="lectura">'+mtfread+'</div></div>';
   }
 
   // ---- Escáner D/S ----
@@ -186,7 +303,9 @@ function render(e){
          '<td><span class="pill '+cls(s.koncorde)+'">'+esc((KONC[s.koncorde]||s.koncorde||"s/d"))+'</span></td>'+
          '<td><span class="pill '+cls(s.mago)+'">'+esc(s.mago||"s/d")+'</span></td></tr>';
     });
-    h+='</table></div><div class="small muted" style="margin-top:8px">Marco dorado = canta (entrada/LONG en Diario).</div></div>';
+    var cantan=sc2.filter(function(r){var d=r.d||{};return d.koncorde==='compra'||d.koncorde==='cruce_aviso'||d.mago==='LONG';});
+    var escread=cantan.length?(cantan.length+' activo'+(cantan.length>1?'s':'')+' cantan compra en diario: '+cantan.map(function(r){return r.nombre||r.symbol;}).slice(0,8).join(', ')):'sin señales de compra en diario ahora mismo';
+    h+='</table></div><div class="lectura">'+esc(escread)+'</div><div class="small muted" style="margin-top:6px">Marco dorado = canta (entrada/LONG en Diario).</div></div>';
   }
 
   // ---- Liquidaciones ----
@@ -205,6 +324,12 @@ function render(e){
     h+='<div class="liq"><div><h4 class="up">▲ Combustible arriba (cortos)</h4>'+col(lq.cortos||[],"up")+'</div>';
     h+='<div><h4 class="dn">▼ Combustible abajo (largos)</h4>'+col(lq.largos||[],"dn")+'</div></div>';
     h+='<div class="priceline">precio '+dollar(lq.precio)+'</div>';
+    var sgL=(e.veredicto&&e.veredicto.sesgo)||'';
+    var fcl=(lq.cortos&&lq.cortos[0])?dollar(lq.cortos[0].precio):'—', fll=(lq.largos&&lq.largos[0])?dollar(lq.largos[0].precio):'—';
+    var liqread=sgL==='bajista'?('Con sesgo bajista, el combustible de abajo (largos) alimenta la caída. Imanes cercanos: largos '+fll+', cortos '+fcl+'.')
+      :sgL==='alcista'?('Con sesgo alcista, el combustible de arriba (cortos) alimenta el impulso. Imanes cercanos: cortos '+fcl+', largos '+fll+'.')
+      :('Imanes cercanos: cortos '+fcl+' (arriba), largos '+fll+' (abajo).');
+    h+='<div class="lectura">'+liqread+'</div>';
     h+='<div class="small muted">Aproximación por apalancamiento; suma a la tesis, no la invalida.</div></div>';
   }
 
@@ -215,8 +340,70 @@ function render(e){
     h+='<div class="read"><div class="k">Resistencia</div><div class="v b">'+dollar(nv.resistencia)+'</div></div>';
     h+='<div class="read"><div class="k">Soporte</div><div class="v a">'+dollar(nv.soporte)+'</div></div>';
     h+='<div class="read"><div class="k">Soporte fuerte</div><div class="v a">'+dollar(nv.sop_fuerte)+'</div></div>';
-    h+='</div></div>';
+    h+='</div>';
+    if(e.precio && nv.resistencia && nv.soporte){
+      var dr=(nv.resistencia/e.precio-1)*100, ds=(nv.soporte/e.precio-1)*100;
+      h+='<div class="lectura">Resistencia '+dollar(nv.resistencia)+' ('+(dr>=0?'+':'')+dr.toFixed(1)+'%) · soporte '+dollar(nv.soporte)+' ('+(ds>=0?'+':'')+ds.toFixed(1)+'%).</div>';
+    }
+    h+='</div>';
   }
+
+  // ---- Régimen (6 condiciones) + Dominancia ----
+  var RG=e.regimen, DM=e.dominancia;
+  var dnum=function(x){ var f=parseFloat(x); return isNaN(f)?esc(x||"—"):f.toFixed(1); };
+  if((RG && RG.condiciones && RG.condiciones.length) || (DM && (DM.btc_d||DM.usdt_d))){
+    h+='<div class="card"><h3>El fondo · régimen CARMON</h3>';
+    if(RG && RG.estado){
+      var fondo=RG.estado==='EXPANSIÓN'?'fondo alcista confirmado':RG.estado==='CONTRACCIÓN'?'fondo frío':'en transición';
+      var fc=RG.estado==='EXPANSIÓN'?'pos':RG.estado==='CONTRACCIÓN'?'neg':'neu';
+      h+='<div class="qh-v" style="font-size:17px"><span class="'+fc+'">'+esc(RG.estado)+'</span> <span class="muted mono" style="font-size:13px">'+(RG.n||0)+'/6 · '+fondo+'</span></div>';
+    }
+    if(L.regimen_que_es){ h+='<div class="lectura">'+esc(L.regimen_que_es)+'</div>'; }
+    if(DM && (DM.btc_d||DM.usdt_d)){ h+='<div class="small" style="margin-top:9px">Dominancia BTC '+dnum(DM.btc_d)+'% · USDT '+dnum(DM.usdt_d)+'% · '+esc(DM.cuadrante||"")+'</div>'; }
+    if(RG && RG.condiciones && RG.condiciones.length){
+      var vf=function(c){ var d=c.desc||""; if(/MVRV|SOPR/i.test(d)) return (typeof c.valor==="number"?c.valor.toFixed(2):esc(c.valor||"—")); return (typeof c.valor==="number"?(c.valor*100).toFixed(1)+"%":esc(c.valor||"—")); };
+      h+='<div class="tbl-scroll" style="margin-top:10px"><table><tr><th>Las 6 condiciones del fondo</th><th>Ahora</th><th></th></tr>';
+      RG.condiciones.forEach(function(c){
+        h+='<tr><td style="font-weight:400">'+esc(c.desc||"")+'</td><td class="mono '+(c.cumple?"pos":"neg")+'">'+vf(c)+'</td><td>'+(c.cumple?"✅":"❌")+'</td></tr>';
+      });
+      h+='</table></div>';
+    }
+    h+='<div class="lectura" style="margin-top:10px">Mide el <b>FONDO</b> (en qué parte del ciclo estamos), no el momento. El <b>momento</b> (¿entro ahora?) lo dan el Koncorde y el MTF de arriba — así CARMON separa ciclo de ejecución.</div>';
+    h+='</div>';
+  }
+
+  // ---- Calendario económico (próximos catalizadores) ----
+  var CAL=e.calendario;
+  if(CAL && CAL.proximos && CAL.proximos.length){
+    h+='<div class="card"><h3>Calendario · próximos catalizadores</h3><div class="tbl-scroll"><table><tr><th>En</th><th>Fecha</th><th>Evento</th><th>Impacto</th><th>Tipo</th></tr>';
+    CAL.proximos.forEach(function(ev){
+      var ic=ev.impacto==='alto'?'<span class="pill S">alto</span>':'<span class="pill E">medio</span>';
+      h+='<tr><td class="mono '+(ev.en<=2?'pos':'')+'">'+ev.en+'d</td><td class="mono muted">'+esc(fechaCorta(ev.fecha))+'</td><td style="font-weight:400">'+esc(ev.evento)+'</td><td>'+ic+'</td><td class="muted small">'+esc(ev.tipo)+'</td></tr>';
+    });
+    h+='</table></div>';
+    var alto=CAL.proximos.filter(function(x){return x.impacto==='alto';})[0];
+    if(alto && alto.reaccion){ h+='<div class="lectura"><b>Ojo con '+esc(alto.evento)+' (en '+alto.en+'d):</b> '+esc(alto.reaccion)+'</div>'; }
+    h+='</div>';
+  }
+  // ---- Qué pasó con los últimos eventos (backtest) ----
+  if(CAL && CAL.pasados && CAL.pasados.length){
+    h+='<div class="card"><h3>Qué pasó con los últimos eventos</h3><div class="muted small" style="margin-bottom:9px">Efecto real en BTC a 3 días del evento.</div><div class="tbl-scroll"><table><tr><th>Hace</th><th>Fecha</th><th>Evento</th><th>BTC 3D</th><th>Efecto</th></tr>';
+    CAL.pasados.forEach(function(ev){
+      var b=(ev.btc3d==null)?'—':((ev.btc3d>=0?'+':'')+ev.btc3d+'%');
+      var bc=(ev.btc3d==null)?'':(ev.btc3d>0?'pos':ev.btc3d<0?'neg':'');
+      var ef=ev.efecto==='ayudó'?'<span class="pill L">ayudó</span>':ev.efecto==='perjudicó'?'<span class="pill S">perjudicó</span>':'<span class="pill E">neutral</span>';
+      h+='<tr><td class="mono muted">'+ev.hace+'d</td><td class="mono muted">'+esc(fechaCorta(ev.fecha))+'</td><td style="font-weight:400">'+esc(ev.evento)+'</td><td class="mono '+bc+'">'+b+'</td><td>'+ef+'</td></tr>';
+    });
+    h+='</table></div></div>';
+  }
+
+  h+='<details class="leyenda"><summary>ⓘ Leyenda · qué significa cada dato</summary><div class="d">'
+    +'<b>Veredicto</b>: sesgo de 6 capas (régimen · técnico MTF · avizor · on-chain · macro · Koncorde).<br>'
+    +'<b>Avizor</b>: derivados agregados (Coinalyze) — funding, OI, CVD spot/futuros, liquidaciones; manda sobre ATAS. <b>ATAS</b>: CVD spot vs futuros de Binance (un exchange), confirma intradía.<br>'
+    +'<b>Koncorde</b>: cruce verde/media + gatillo AO (entrada/salida spot). <b>AO</b>: momento. <b>ADX</b>: fuerza de tendencia. <b>SQZ</b>: squeeze momentum. <b>BBWP</b>: compresión/expansión de bandas (percentil). <b>ML RSI</b>: RSI clasificado.<br>'
+    +'<b>SOPR</b>: venden con ganancia (&gt;1) o en pérdida (&lt;1). <b>MVRV</b>: precio vs coste medio (&lt;1 barato, &gt;1 caro). <b>Coste STH/LTH</b>: coste medio de manos cortas/largas.<br>'
+    +'<b>Régimen</b>: el FONDO del ciclo (6 condiciones). <b>Liquidaciones</b>: niveles donde revientan posiciones apalancadas (aproximado).'
+    +'</div></details>';
 
   document.getElementById('app').innerHTML=h;
 }
