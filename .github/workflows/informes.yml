@@ -4,8 +4,8 @@ on:
   schedule:
     - cron: '2 0,4,8,12,16,20 * * *'
     - cron: '1 * * * *'
-    - cron: '0 17 * 1,2,3,11,12 *'      # diario invierno → 23:00 España
-    - cron: '0 16 * 4,5,6,7,8,9,10 *'   # diario verano   → 23:00 España
+    - cron: '0 22 * 1,2,3,11,12 *'      # diario invierno → 23:00 España
+    - cron: '0 21 * 4,5,6,7,8,9,10 *'   # diario verano   → 23:00 España
     - cron: '0 7 * * 1'
   workflow_dispatch:
     inputs:
@@ -63,7 +63,7 @@ jobs:
         with:
           path: data/cache
           key: carmon-estado-${{ github.run_id }}
-      - name: Publicar dashboard (estado.json)
+      - name: Publicar dashboard + estado de alertas
         if: steps.tipo.outputs.tipo != 'escaner'
         run: |
           test -f data/estado.json || exit 0
@@ -72,5 +72,7 @@ jobs:
           git config user.name  "carmon-bot"
           git config user.email "bot@carmon.local"
           git add docs/estado.json
+          [ -f data/cache/alertas_estado.json ] && git add data/cache/alertas_estado.json
           git commit -m "estado $(date -u +%FT%TZ)" || exit 0
+          git pull --rebase --autostash || true
           git push
