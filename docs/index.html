@@ -258,12 +258,31 @@ function render(e){
     h+='<div class="read"><div class="k">Coste STH · invalidación</div><div class="v">'+dollar(OC.coste_sth)+'</div></div>';
     h+='<div class="read"><div class="k">Coste LTH · suelo holders</div><div class="v">'+dollar(OC.coste_lth)+'</div></div>';
     h+='<div class="read"><div class="k">SOPR · MVRV</div><div class="v">'+n2(OC.sopr)+' · '+n2(OC.mvrv)+'</div></div>';
+    if(OC.sth_pl!=null){ h+='<div class="read"><div class="k">STH benef/pérdida</div><div class="v mono '+(OC.sth_pl<1?'neg':'')+'">'+n2(OC.sth_pl)+'</div></div>'; }
     h+='</div>';
     var ol=[];
+    if(OC.sth_pl!=null && OC.sth_pl_lectura) ol.push('<b>STH P/L '+n2(OC.sth_pl)+'</b> = '+esc(OC.sth_pl_lectura));
     if(OC.sopr!=null) ol.push('<b>SOPR '+n2(OC.sopr)+'</b> = '+(OC.sopr<1?'los holders NO venden en pérdidas':'toma de ganancias en marcha'));
     if(OC.mvrv!=null) ol.push('<b>MVRV '+n2(OC.mvrv)+'</b> = '+(OC.mvrv<1?'BTC bajo su coste medio (frío, no caro)':OC.mvrv>1.5?'sobre su coste medio (caro)':'zona media'));
     if(ol.length) h+='<div class="lectura">'+ol.join(' · ')+'. El coste STH es la bisagra: perderlo con fuerza invalida; el coste LTH es el suelo de los holders de ciclo.</div>';
     if(OC.fng!=null){ h+='<div class="lectura">Fear &amp; Greed '+OC.fng+' ('+esc(OC.fng_clasif||"")+')'+(OC.fng<=25?' → miedo = contrarian alcista':OC.fng>=75?' → euforia = contrarian bajista':'')+'</div>'; }
+    h+='</div>';
+  }
+
+  // ---- Ciclo on-chain · SPOT ----
+  var CS=e.ciclo_spot;
+  if(CS && (CS.mvrv_z!=null || CS.puell!=null || CS.hashribbon)){
+    var nz=function(x){ return (x==null||isNaN(x))?"—":Number(x).toFixed(2); };
+    h+='<div class="card"><h3>Ciclo on-chain · SPOT</h3><div class="reads">';
+    h+='<div class="read"><div class="k">MVRV Z-score</div><div class="v mono">'+nz(CS.mvrv_z)+'</div></div>';
+    h+='<div class="read"><div class="k">Puell Multiple</div><div class="v mono">'+nz(CS.puell)+'</div></div>';
+    h+='<div class="read"><div class="k">Mineros · hash ribbons</div><div class="v '+(CS.hashribbon==='capitulación'?'neg':'')+'">'+esc(CS.hashribbon||"—")+'</div></div>';
+    h+='</div>';
+    var cl=[];
+    if(CS.mvrv_z_lectura && CS.mvrv_z_lectura!=='—') cl.push('<b>MVRV-Z</b> = '+esc(CS.mvrv_z_lectura));
+    if(CS.puell_lectura && CS.puell_lectura!=='—') cl.push('<b>Puell</b> = '+esc(CS.puell_lectura));
+    if(CS.hashribbon_lectura) cl.push('<b>Mineros</b> = '+esc(CS.hashribbon_lectura));
+    if(cl.length) h+='<div class="lectura">'+cl.join(' · ')+'. Señales de FONDO (ciclo), no de momento.</div>';
     h+='</div>';
   }
 
@@ -294,6 +313,22 @@ function render(e){
       h+='</div>';
       h+='<div class="lectura">'+esc(SC.lectura)+'</div>';
     }
+    h+='</div>';
+  }
+
+  // ---- Macro · DXY / VIX ----
+  var MC=e.macro;
+  if(MC && (MC.dxy || MC.vix)){
+    var mval=function(o,dec){ return (o&&o.valor!=null&&!isNaN(o.valor))?Number(o.valor).toFixed(dec):"—"; };
+    var mtr=function(o){ if(!o||o.chg==null||isNaN(o.chg)) return ''; var p=(o.chg>=0?'+':'')+(o.chg*100).toFixed(1)+'%'; return ' <span class="mono muted" style="font-size:11px">'+p+'</span>'; };
+    h+='<div class="card"><h3>Macro · DXY / VIX</h3><div class="reads">';
+    if(MC.dxy) h+='<div class="read"><div class="k">DXY · dólar</div><div class="v mono">'+mval(MC.dxy,1)+mtr(MC.dxy)+'</div></div>';
+    if(MC.vix) h+='<div class="read"><div class="k">VIX · miedo</div><div class="v mono">'+mval(MC.vix,1)+mtr(MC.vix)+'</div></div>';
+    h+='</div>';
+    var ml=[];
+    if(MC.dxy&&MC.dxy.chg!=null&&!isNaN(MC.dxy.chg)) ml.push(MC.dxy.chg>0.002?'Dólar al alza → presión risk-off (contra BTC)':MC.dxy.chg<-0.002?'Dólar a la baja → risk-on (a favor)':'Dólar plano');
+    if(MC.vix&&MC.vix.chg!=null&&!isNaN(MC.vix.chg)) ml.push(MC.vix.chg>0.03?'VIX subiendo → miedo en bolsa (cautela)':MC.vix.chg<-0.03?'VIX bajando → calma (risk-on)':'VIX estable');
+    if(ml.length) h+='<div class="lectura">'+esc(ml.join(' · '))+'. Contexto macro, no gatillo.</div>';
     h+='</div>';
   }
 
