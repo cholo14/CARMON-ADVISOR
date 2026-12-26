@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-26T16:07:09.033957Z",
-  "precio": 49425.92,
+  "generado": "2026-12-26T20:00:29.251879Z",
+  "precio": 49508.13,
   "precio_chg": -0.010233012938038799,
   "precio_serie": [
     [
@@ -276,21 +276,21 @@
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** sesgo avizor neutral→alcista",
+    "cambios": "🔀 **Cambió:** sin cambios relevantes",
     "regimen": "CONTRACCIÓN (0/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
-    "avizor_canto": "DIVERGENCIA (precio +2.9%): futuros compran pero spot vende → los derivados mandan",
+    "avizor_canto": "DIVERGENCIA (precio +0.2%): futuros compran pero spot vende → los derivados mandan",
     "funding": "sin tensión de apalancamiento",
     "oi": "respaldado: entra dinero nuevo",
     "ciclo_flujo": "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
   },
   "escenarios": {
     "sesgo": "alcista",
-    "A": "aguantar sobre $47,996 y superar $51,766 → objetivo $55,581",
-    "B": "rechazo en $51,766 → corrección a $47,996 (zona de compra)",
-    "C": "perder $47,996 con fuerza → tesis alcista anulada"
+    "A": "aguantar sobre $48,021 y superar $51,761 → objetivo $55,581",
+    "B": "rechazo en $51,761 → corrección a $48,021 (zona de compra)",
+    "C": "perder $48,021 con fuerza → tesis alcista anulada"
   },
-  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $47,996; invalidación $47,996. No perseguir sobre $51,766.",
+  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,021; invalidación $48,021. No perseguir sobre $51,761.",
   "onchain": {
     "coste_sth": 57052.98,
     "coste_lth": 46420.37,
@@ -300,9 +300,9 @@
     "fng_clasif": "miedo extremo"
   },
   "dominancia": {
-    "btc_d": 55.34543778948133,
-    "usdt_d": 9.467353550555604,
-    "cuadrante": "RISK-OFF (dinero a stables)"
+    "btc_d": 55.363543913590654,
+    "usdt_d": 9.445017232590576,
+    "cuadrante": "BTC SEASON (dinero a BTC)"
   },
   "regimen": {
     "estado": "CONTRACCIÓN",
@@ -310,22 +310,22 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.31207196017562444,
+        "valor": -0.31092989146213934,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.26737525042964294,
+        "valor": -0.26616661353328264,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.07466428676303394,
+        "valor": -0.07465175799735513,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": -0.16754017880752536,
+        "valor": -0.16615555062255216,
         "cumple": false
       },
       {
@@ -348,9 +348,9 @@
     "top": []
   },
   "stablecoins": {
-    "total": 239127771320.83838,
-    "chg_7d": -0.00014623257359613895,
-    "chg_30d": 9.952923566092231e-05,
+    "total": 239101600204.37933,
+    "chg_7d": -0.00014345453181385803,
+    "chg_30d": -0.00034073981689819455,
     "lectura": "Plano — ni entra ni sale liquidez"
   },
   "calendario": {
@@ -562,8 +562,8 @@
   "avizor": {
     "sesgo": "alcista",
     "funding": 1.9e-05,
-    "oi_chg": 0.04167048425087416,
-    "cvd_divergencia": "DIVERGENCIA (precio +2.9%): futuros compran pero spot vende → los derivados mandan"
+    "oi_chg": 0.01176445383956537,
+    "cvd_divergencia": "DIVERGENCIA (precio +0.2%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -676,7 +676,7 @@
       "nombre": "TAO",
       "d": {
         "koncorde": "compra",
-        "mago": "ESPERAR"
+        "mago": "LONG"
       },
       "s": {
         "koncorde": "neutral",
@@ -772,7 +772,7 @@
       "nombre": "XLM",
       "d": {
         "koncorde": "cruce_aviso",
-        "mago": "SHORT"
+        "mago": "ESPERAR"
       },
       "s": {
         "koncorde": "neutral",
@@ -793,28 +793,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 49426,
+    "precio": 49508,
     "largos": [
       {
-        "precio": 49179,
+        "precio": 49261,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 48685,
+        "precio": 48766,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 47696,
+        "precio": 47775,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 44730,
+        "precio": 44805,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -822,37 +822,37 @@
     ],
     "cortos": [
       {
-        "precio": 49673,
+        "precio": 49756,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 50167,
+        "precio": 50251,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 51156,
+        "precio": 51241,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 54121,
+        "precio": 54211,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5786603119.311299,
+    "oi_usd": 5781962004.9883995,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 47996.03808346948,
-    "resistencia": 51766.20756646243,
-    "sop_fuerte": 47996.03808346948,
-    "res_fuerte": 55580.947498358735
+    "soporte": 48021.04439628221,
+    "resistencia": 51761.03579126156,
+    "sop_fuerte": 48021.04439628221,
+    "res_fuerte": 55581.475341495985
   }
 }
