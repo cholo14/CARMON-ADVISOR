@@ -93,7 +93,10 @@ def _indice_cierres(nombre: str, yahoo_sym: str):
 def fetch() -> dict:
     out = {"fred": {}, "yahoo": {}}
     for nombre, sid in SERIES_FRED.items():
-        s = _fred_serie(sid)
+        try:
+            s = _fred_serie(sid)
+        except Exception:  # noqa: BLE001 — una serie caída NO tumba el bloque entero
+            s = []
         out["fred"][nombre] = {"ultimo": s[-1][1] if s else None, "fecha": s[-1][0] if s else None, "serie": s[-60:]}
     try:
         w = out["fred"]["gli_walcl"]["ultimo"]; rrp = out["fred"]["gli_rrp"]["ultimo"]; tga = out["fred"]["gli_tga"]["ultimo"]
