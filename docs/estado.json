@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-26T20:42:10.811060Z",
+  "generado": "2026-12-26T20:45:37.672190Z",
   "precio": 49464.28,
   "precio_chg": -0.010233012938038799,
   "precio_serie": [
@@ -850,9 +850,9 @@
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 48020.92193462428,
-    "resistencia": 51761.00826224,
-    "sop_fuerte": 48020.92193462428,
-    "res_fuerte": 55581.36073365285
+    "soporte": 48020.681585177575,
+    "resistencia": 51760.95423238925,
+    "sop_fuerte": 48020.681585177575,
+    "res_fuerte": 55581.2010277705
   }
 }
