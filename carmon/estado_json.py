@@ -114,7 +114,22 @@ def generar(informe: str = "diario", snap: dict | None = None) -> dict:
     oc = plantilla._b(snap, "onchain"); se = plantilla._b(snap, "sentimiento")
     onchain = {"coste_sth": oc.get("coste_sth"), "coste_lth": oc.get("coste_lth"),
                "sopr": oc.get("lth_sopr_7d"), "mvrv": oc.get("young_mvrv_7d"),
+               "sth_pl": oc.get("sth_pl_ratio"), "sth_pl_lectura": oc.get("sth_pl_lectura"),
                "fng": se.get("fng"), "fng_clasif": se.get("clasif")}
+    ciclo_spot = oc.get("ciclo_spot") or None
+
+    # ── Macro: DXY + VIX (del bloque macro/FRED) para el tablero ──
+    mac = plantilla._b(snap, "macro"); _fred = mac.get("fred") or {}
+
+    def _mtrend(key):
+        bl = _fred.get(key) or {}
+        serie = bl.get("serie") or []
+        ult = bl.get("ultimo")
+        prev = serie[-6][1] if len(serie) >= 6 else (serie[0][1] if serie else None)
+        chg = (ult / prev - 1) if (isinstance(ult, (int, float)) and isinstance(prev, (int, float)) and prev) else None
+        return {"valor": ult, "chg": chg}
+
+    macro_out = {"dxy": _mtrend("dxy"), "vix": _mtrend("vix")} if _fred else None
     dom = plantilla._b(snap, "dominancias")
     dominancia = {"btc_d": dom.get("btc_d"), "usdt_d": dom.get("usdt_d"), "cuadrante": dom.get("cuadrante")}
     reg = plantilla._b(snap, "regimen")
@@ -174,6 +189,8 @@ def generar(informe: str = "diario", snap: dict | None = None) -> dict:
         "escenarios": escenarios,
         "plan": plan,
         "onchain": onchain,
+        "ciclo_spot": ciclo_spot,
+        "macro": macro_out,
         "dominancia": dominancia,
         "regimen": regimen,
         "etf": etf_out,

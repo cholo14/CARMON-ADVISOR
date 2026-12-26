@@ -531,9 +531,16 @@ def _onchain_tg(snap) -> str:
     mv = oc.get("young_mvrv_7d")
     if isinstance(mv, (int, float)):
         s += f" · MVRV {_r(mv, 2)}"
+    if isinstance(oc.get("sth_pl_ratio"), (int, float)):
+        s += f" · STH P/L {_r(oc['sth_pl_ratio'], 2)}"
     if isinstance(se.get("fng"), (int, float)):
         s += f" · F&G {se['fng']}"
     return s
+
+
+def _sth_pl_frag(snap) -> str:
+    r = _b(snap, "onchain").get("sth_pl_ratio")
+    return f" · STH benef/pérdida **{_r(r, 2)}**" if isinstance(r, (int, float)) else ""
 
 
 def _macro_tg(snap) -> str:
@@ -568,6 +575,79 @@ def _flujos_tg(snap) -> str:
     if isinstance(sc7, (int, float)):
         partes.append(f"stables 7d {sc7 * 100:+.1f}%")
     return "💵 **Flujos:** " + " · ".join(partes) if partes else ""
+
+
+def _ciclo_resumen(c) -> str:
+    """Frase resumen del ciclo on-chain spot (síntesis de MVRV-Z, Puell y mineros)."""
+    z, p, hr = c.get("mvrv_z"), c.get("puell"), c.get("hashribbon")
+    suelo = techo = 0
+    if isinstance(z, (int, float)):
+        suelo += z < 0
+        techo += z >= 5
+    if isinstance(p, (int, float)):
+        suelo += p < 0.5
+        techo += p >= 4
+    suelo += hr == "capitulación"
+    if suelo >= 2:
+        return "fondo de ciclo frío — zona histórica de acumulación"
+    if techo >= 2:
+        return "ciclo recalentado — zona de distribución/techo"
+    if suelo and not techo:
+        return "fondo tibio — sesgo a acumulación"
+    if techo and not suelo:
+        return "ciclo caliente — prudencia"
+    return "ciclo en zona media"
+
+
+def _ciclo_spot_tg(snap) -> str:
+    """Línea de ciclo on-chain spot para Telegram: MVRV-Z, Puell, hash ribbons + resumen."""
+    c = _b(snap, "onchain").get("ciclo_spot") or {}
+    if not c:
+        return ""
+    partes = []
+    if isinstance(c.get("mvrv_z"), (int, float)):
+        partes.append(f"MVRV-Z {c['mvrv_z']:.1f}")
+    if isinstance(c.get("puell"), (int, float)):
+        partes.append(f"Puell {c['puell']:.2f}")
+    if c.get("hashribbon"):
+        partes.append(f"mineros {c['hashribbon']}")
+    if not partes:
+        return ""
+    return (f"🔄 **Ciclo (spot):** {' · '.join(partes)} → {_ciclo_resumen(c)}. "
+            f"_Fondo, no momento._")
+
+
+def _ciclo_spot_md(snap) -> str:
+    """Bloque de ciclo on-chain spot para el PDF."""
+    c = _b(snap, "onchain").get("ciclo_spot") or {}
+    if not c:
+        return ""
+    filas = []
+    if isinstance(c.get("mvrv_z"), (int, float)):
+        filas.append(f"MVRV-Z **{_r(c['mvrv_z'], 2)}** ({c.get('mvrv_z_lectura')})")
+    if isinstance(c.get("puell"), (int, float)):
+        filas.append(f"Puell **{_r(c['puell'], 2)}** ({c.get('puell_lectura')})")
+    if c.get("hashribbon"):
+        filas.append(f"mineros **{c['hashribbon']}** ({c.get('hashribbon_lectura')})")
+    if not filas:
+        return ""
+    return "\n\n**Ciclo (spot):** " + " · ".join(filas) + ". _Señales de fondo (ciclo), no de momento._"
+
+
+def _stables_md(snap) -> str:
+    """Línea de oferta de stablecoins para el PDF (bloque de flujos)."""
+    sc = _b(snap, "stablecoins")
+    if not sc or sc.get("_error") or not isinstance(sc.get("total"), (int, float)):
+        return ""
+
+    def _p(x):
+        return f"{x * 100:+.1f}%" if isinstance(x, (int, float)) else "s/d"
+
+    tot = sc["total"] / 1e9
+    lect = sc.get("lectura") or ""
+    extra = f" {lect}." if lect else ""
+    return (f"\n\nOferta stablecoins (USDT+USDC): **${tot:,.1f} B** · "
+            f"7d {_p(sc.get('chg_7d'))} · 30d {_p(sc.get('chg_30d'))}.{extra}")
 
 
 def _calendario_tg(snap) -> str:
@@ -746,15 +826,15 @@ Dominancia BTC {_dom(dom.get('btc_d'))}% · USDT {_dom(dom.get('usdt_d'))}% · {
 {_avizor_bloque(snap)}
 ## ⛓️ On-chain
 
-LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Young MVRV **{_r(oc.get('young_mvrv_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**{_fng_frag(snap)}.
+LTH SOPR (7D): **{_r(oc.get('lth_sopr_7d'))}** · Young MVRV **{_r(oc.get('young_mvrv_7d'))}** · Coste STH **{_dolar(oc.get('coste_sth'))}** · Coste LTH **{_dolar(oc.get('coste_lth'))}**{_sth_pl_frag(snap)}{_fng_frag(snap)}.
 
-> **Lectura:** el **coste STH** es la invalidación (manos cortas en pérdidas si se pierde con fuerza); el **coste LTH** es el suelo de holders. SOPR<1 = los holders NO venden en pérdidas.
+> **Lectura:** el **coste STH** es la invalidación (manos cortas en pérdidas si se pierde con fuerza); el **coste LTH** es el suelo de holders. SOPR<1 = los holders NO venden en pérdidas.{_ciclo_spot_md(snap)}
 {_ciclo_flujo_md(snap)}
-## ⚖️ Flujos ETF
+## ⚖️ Flujos · ETF + stablecoins
 
-Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto_5d'), 1)} M$.
+Neto del día ETF: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto_5d'), 1)} M$.
 
-> **Lectura:** entradas = demanda institucional; salidas sostenidas = dinero cauto.
+> **Lectura:** entradas = demanda institucional; salidas sostenidas = dinero cauto.{_stables_md(snap)}
 
 {_calendario_md(snap)}
 {_confluencia_md(snap)}
@@ -775,6 +855,7 @@ Neto del día: **{_r(etf.get('neto_dia'), 1)}** M$ · 5 días: {_r(etf.get('neto
         _atas_tg(snap),
         _opciones_tg(snap),
         _onchain_tg(snap),
+        _ciclo_spot_tg(snap),
         _flujos_tg(snap),
         _reloj_tg(snap),
         _niveles_dist_tg(snap),
