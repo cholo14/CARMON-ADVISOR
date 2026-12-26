@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-26T20:00:29.251879Z",
-  "precio": 49508.13,
+  "generado": "2026-12-26T20:42:10.811060Z",
+  "precio": 49464.28,
   "precio_chg": -0.010233012938038799,
   "precio_serie": [
     [
@@ -279,7 +279,7 @@
     "cambios": "🔀 **Cambió:** sin cambios relevantes",
     "regimen": "CONTRACCIÓN (0/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
-    "avizor_canto": "DIVERGENCIA (precio +0.2%): futuros compran pero spot vende → los derivados mandan",
+    "avizor_canto": "DIVERGENCIA (precio +5.1%): futuros compran pero spot vende → los derivados mandan",
     "funding": "sin tensión de apalancamiento",
     "oi": "respaldado: entra dinero nuevo",
     "ciclo_flujo": "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
@@ -310,22 +310,22 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.31092989146213934,
+        "valor": -0.3115390587146837,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.26616661353328264,
+        "valor": -0.2668112844136432,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.07465175799735513,
+        "valor": -0.07465844071691496,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": -0.16615555062255216,
+        "valor": -0.16689409758655982,
         "cumple": false
       },
       {
@@ -562,8 +562,8 @@
   "avizor": {
     "sesgo": "alcista",
     "funding": 1.9e-05,
-    "oi_chg": 0.01176445383956537,
-    "cvd_divergencia": "DIVERGENCIA (precio +0.2%): futuros compran pero spot vende → los derivados mandan"
+    "oi_chg": 0.06315144489130842,
+    "cvd_divergencia": "DIVERGENCIA (precio +5.1%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -772,7 +772,7 @@
       "nombre": "XLM",
       "d": {
         "koncorde": "cruce_aviso",
-        "mago": "ESPERAR"
+        "mago": "SHORT"
       },
       "s": {
         "koncorde": "neutral",
@@ -793,28 +793,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 49508,
+    "precio": 49464,
     "largos": [
       {
-        "precio": 49261,
+        "precio": 49217,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 48766,
+        "precio": 48722,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 47775,
+        "precio": 47733,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 44805,
+        "precio": 44765,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -822,37 +822,37 @@
     ],
     "cortos": [
       {
-        "precio": 49756,
+        "precio": 49712,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 50251,
+        "precio": 50206,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 51241,
+        "precio": 51196,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 54211,
+        "precio": 54163,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5781962004.9883995,
+    "oi_usd": 5766279944.165,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 48021.04439628221,
-    "resistencia": 51761.03579126156,
-    "sop_fuerte": 48021.04439628221,
-    "res_fuerte": 55581.475341495985
+    "soporte": 48020.92193462428,
+    "resistencia": 51761.00826224,
+    "sop_fuerte": 48020.92193462428,
+    "res_fuerte": 55581.36073365285
   }
 }
