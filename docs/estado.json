@@ -1,14 +1,8 @@
 {
-  "generado": "2026-12-26T09:35:31.141223Z",
-  "precio": 49126.7,
-  "precio_chg": 0.018749149105214302,
+  "generado": "2026-12-26T14:49:00.805481Z",
+  "precio": 49396.39,
+  "precio_chg": -0.010233012938038799,
   "precio_serie": [
-    [
-      73796.1,
-      74811.4,
-      73209.1,
-      74015.2
-    ],
     [
       74015.2,
       74217.5,
@@ -271,38 +265,44 @@
       49212.9,
       50704.7,
       49100.0,
-      50135.6
+      49907.1
+    ],
+    [
+      49907.1,
+      50143.4,
+      48688.0,
+      49396.4
     ]
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** sesgo avizor neutral→alcista",
+    "cambios": "🔀 **Cambió:** sesgo avizor alcista→neutral · recuperado coste LTH $49,300",
     "regimen": "CONTRACCIÓN (0/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
-    "avizor_canto": "DIVERGENCIA (precio +7.8%): futuros compran pero spot vende → los derivados mandan",
+    "avizor_canto": "DIVERGENCIA (precio -0.1%): futuros compran pero spot vende → los derivados mandan",
     "funding": "sin tensión de apalancamiento",
-    "oi": "respaldado: entra dinero nuevo",
+    "oi": "plano",
     "ciclo_flujo": "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
   },
   "escenarios": {
     "sesgo": "alcista",
-    "A": "aguantar sobre $47,912 y superar $51,733 → objetivo $51,733",
-    "B": "rechazo en $51,733 → corrección a $47,912 (zona de compra)",
-    "C": "perder $43,222 con fuerza → tesis alcista anulada"
+    "A": "aguantar sobre $47,972 y superar $51,771 → objetivo $55,581",
+    "B": "rechazo en $51,771 → corrección a $47,972 (zona de compra)",
+    "C": "perder $47,972 con fuerza → tesis alcista anulada"
   },
-  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $47,912; invalidación $43,222. No perseguir sobre $51,733.",
+  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $47,972; invalidación $47,972. No perseguir sobre $51,771.",
   "onchain": {
-    "coste_sth": 57071.56,
-    "coste_lth": 46418.77,
-    "sopr": 0.70198613,
-    "mvrv": 0.878450843116957,
+    "coste_sth": 57052.98,
+    "coste_lth": 46420.37,
+    "sopr": 0.7044296,
+    "mvrv": 0.8657985963222253,
     "fng": 15,
     "fng_clasif": "miedo extremo"
   },
   "dominancia": {
-    "btc_d": 55.25615606116112,
-    "usdt_d": 9.49204392423059,
-    "cuadrante": "RISK-OFF (dinero a stables)"
+    "btc_d": 54.42867526359857,
+    "usdt_d": 9.29839979361425,
+    "cuadrante": "ALT SEASON (dinero a alts)"
   },
   "regimen": {
     "estado": "CONTRACCIÓN",
@@ -310,32 +310,32 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.31622881178644724,
+        "valor": -0.31248219533935584,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.27177460637248696,
+        "valor": -0.26780940326240843,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.07470988775155563,
+        "valor": -0.0746687871212689,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": -0.17257981444197013,
+        "valor": -0.1680375400811206,
         "cumple": false
       },
       {
         "desc": "Young MVRV (media 7D) ≥ 1.020",
-        "valor": 0.878450843116957,
+        "valor": 0.8657985963222253,
         "cumple": false
       },
       {
         "desc": "LTH SOPR (media 7D) ≥ 1.000",
-        "valor": 0.70198613,
+        "valor": 0.7044296,
         "cumple": false
       }
     ]
@@ -348,9 +348,9 @@
     "top": []
   },
   "stablecoins": {
-    "total": 239157775001.74493,
-    "chg_7d": 0.0001166085707353659,
-    "chg_30d": 0.00029162781329405973,
+    "total": 239138342495.26553,
+    "chg_7d": -0.00010092201922307087,
+    "chg_30d": 0.00034742034015589063,
     "lectura": "Plano — ni entra ni sale liquidez"
   },
   "calendario": {
@@ -530,8 +530,8 @@
   },
   "veredicto": {
     "sesgo": "alcista",
-    "a": 3,
-    "b": 2,
+    "a": 2,
+    "b": 1,
     "capas": [
       {
         "capa": "Régimen",
@@ -543,11 +543,11 @@
       },
       {
         "capa": "Avizor",
-        "voto": "a"
+        "voto": "n"
       },
       {
         "capa": "On-chain",
-        "voto": "b"
+        "voto": "n"
       },
       {
         "capa": "Macro",
@@ -560,10 +560,10 @@
     ]
   },
   "avizor": {
-    "sesgo": "alcista",
+    "sesgo": "neutral",
     "funding": 8.923e-05,
-    "oi_chg": 0.1010737718785002,
-    "cvd_divergencia": "DIVERGENCIA (precio +7.8%): futuros compran pero spot vende → los derivados mandan"
+    "oi_chg": -0.003173524556390417,
+    "cvd_divergencia": "DIVERGENCIA (precio -0.1%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -772,7 +772,7 @@
       "nombre": "XLM",
       "d": {
         "koncorde": "cruce_aviso",
-        "mago": "SHORT"
+        "mago": "ESPERAR"
       },
       "s": {
         "koncorde": "neutral",
@@ -793,28 +793,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 49127,
+    "precio": 49396,
     "largos": [
       {
-        "precio": 48881,
+        "precio": 49149,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 48390,
+        "precio": 48655,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 47407,
+        "precio": 47668,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 44460,
+        "precio": 44704,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -822,37 +822,37 @@
     ],
     "cortos": [
       {
-        "precio": 49372,
+        "precio": 49643,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 49864,
+        "precio": 50137,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 50846,
+        "precio": 51125,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 53794,
+        "precio": 54089,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5748240573.2871,
+    "oi_usd": 5783572611.620299,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 47912.44035848088,
-    "resistencia": 51732.636140270326,
-    "sop_fuerte": 43221.68364539901,
-    "res_fuerte": 51732.636140270326
+    "soporte": 47972.33559325569,
+    "resistencia": 51771.46293227008,
+    "sop_fuerte": 47972.33559325569,
+    "res_fuerte": 55580.661223848925
   }
 }
