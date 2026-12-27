@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-27T01:11:56.931055Z",
-  "precio": 49219.85,
+  "generado": "2026-12-27T05:16:10.295066Z",
+  "precio": 49214.5,
   "precio_chg": -0.01096236807989237,
   "precio_serie": [
     [
@@ -276,21 +276,21 @@
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** perforado coste LTH $49,300",
+    "cambios": "🔀 **Cambió:** sesgo avizor alcista→neutral",
     "regimen": "CONTRACCIÓN (0/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
-    "avizor_canto": "DIVERGENCIA (precio +3.7%): futuros compran pero spot vende → los derivados mandan",
+    "avizor_canto": "DIVERGENCIA (precio +0.5%): futuros compran pero spot vende → los derivados mandan",
     "funding": "sin tensión de apalancamiento",
-    "oi": "respaldado: entra dinero nuevo",
+    "oi": "plano",
     "ciclo_flujo": "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
   },
   "escenarios": {
-    "sesgo": "alcista",
-    "A": "aguantar sobre $48,052 y superar $51,262 → objetivo $55,565",
-    "B": "rechazo en $51,262 → corrección a $48,052 (zona de compra)",
-    "C": "perder $48,052 con fuerza → tesis alcista anulada"
+    "sesgo": "mixto",
+    "A": "rango entre $48,088 (soporte) y $51,635 (resistencia)",
+    "B": "ruptura alcista sobre $51,635 → $55,593",
+    "C": "ruptura bajista bajo $48,088 → $48,088"
   },
-  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,052; invalidación $48,052. No perseguir sobre $51,262.",
+  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Operar el rango $48,088–$51,635; esperar ruptura confirmada.",
   "onchain": {
     "coste_sth": 57048.95,
     "coste_lth": 46421.53,
@@ -320,9 +320,9 @@
     }
   },
   "dominancia": {
-    "btc_d": 55.2903813407133,
-    "usdt_d": 9.484754904407888,
-    "cuadrante": "RISK-OFF (dinero a stables)"
+    "btc_d": 55.279604074372735,
+    "usdt_d": 9.48239665537431,
+    "cuadrante": "ALT SEASON (dinero a alts)"
   },
   "regimen": {
     "estado": "CONTRACCIÓN",
@@ -330,22 +330,22 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.3139266835423914,
+        "valor": -0.31400111679930065,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.26627760710345993,
+        "valor": -0.26635670966922675,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.07559156550719404,
+        "valor": -0.07559238466327545,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": -0.17984713983732192,
+        "valor": -0.17993628715901977,
         "cumple": false
       },
       {
@@ -368,9 +368,9 @@
     "top": []
   },
   "stablecoins": {
-    "total": 239116206423.39963,
-    "chg_7d": 8.01724760002287e-06,
-    "chg_30d": 1.5150295102017708e-05,
+    "total": 239067139224.22897,
+    "chg_7d": -0.0002473729588511331,
+    "chg_30d": -0.00017890390308639148,
     "lectura": "Plano — ni entra ni sale liquidez"
   },
   "calendario": {
@@ -557,8 +557,8 @@
     "_nota": "fechas CPI/PCE/PIB aproximadas; FOMC y cripto exactas"
   },
   "veredicto": {
-    "sesgo": "alcista",
-    "a": 3,
+    "sesgo": "mixto",
+    "a": 2,
     "b": 2,
     "capas": [
       {
@@ -571,7 +571,7 @@
       },
       {
         "capa": "Avizor",
-        "voto": "a"
+        "voto": "n"
       },
       {
         "capa": "On-chain",
@@ -588,10 +588,10 @@
     ]
   },
   "avizor": {
-    "sesgo": "alcista",
+    "sesgo": "neutral",
     "funding": 6.565999999999999e-05,
-    "oi_chg": 0.04816850072133949,
-    "cvd_divergencia": "DIVERGENCIA (precio +3.7%): futuros compran pero spot vende → los derivados mandan"
+    "oi_chg": 0.0009124738615726713,
+    "cvd_divergencia": "DIVERGENCIA (precio +0.5%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -704,7 +704,7 @@
       "nombre": "TAO",
       "d": {
         "koncorde": "compra",
-        "mago": "LONG"
+        "mago": "ESPERAR"
       },
       "s": {
         "koncorde": "neutral",
@@ -821,28 +821,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 49220,
+    "precio": 49214,
     "largos": [
       {
-        "precio": 48974,
+        "precio": 48968,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 48482,
+        "precio": 48476,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 47497,
+        "precio": 47492,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 44544,
+        "precio": 44539,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -850,37 +850,37 @@
     ],
     "cortos": [
       {
-        "precio": 49466,
+        "precio": 49461,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 49958,
+        "precio": 49953,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 50943,
+        "precio": 50937,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 53896,
+        "precio": 53890,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5752446144.983999,
+    "oi_usd": 5758949895.37,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 48051.87385222415,
-    "resistencia": 51262.11792495755,
-    "sop_fuerte": 48051.87385222415,
-    "res_fuerte": 55564.88474694103
+    "soporte": 48087.94728495014,
+    "resistencia": 51635.06201575949,
+    "sop_fuerte": 48087.94728495014,
+    "res_fuerte": 55593.35970772535
   }
 }
