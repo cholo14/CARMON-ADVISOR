@@ -1,6 +1,6 @@
 {
-  "generado": "2026-12-30T02:26:14.723380Z",
-  "precio": 48284.44,
+  "generado": "2026-12-30T03:20:24.251347Z",
+  "precio": 48269.22,
   "precio_chg": -0.019467896532943896,
   "precio_serie": [
     [
@@ -276,7 +276,7 @@
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** sesgo avizor alcista→neutral",
+    "cambios": "🔀 **Cambió:** sin cambios relevantes",
     "regimen": "CONTRACCIÓN (0/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
     "avizor_canto": "DIVERGENCIA (precio -1.9%): futuros compran pero spot vende → los derivados mandan",
@@ -286,11 +286,11 @@
   },
   "escenarios": {
     "sesgo": "alcista",
-    "A": "aguantar sobre $48,058 y superar $48,872 → objetivo $54,701",
-    "B": "rechazo en $48,872 → corrección a $48,058 (zona de compra)",
-    "C": "perder $41,080 con fuerza → tesis alcista anulada"
+    "A": "aguantar sobre $48,166 y superar $49,093 → objetivo $54,684",
+    "B": "rechazo en $49,093 → corrección a $48,166 (zona de compra)",
+    "C": "perder $40,555 con fuerza → tesis alcista anulada"
   },
-  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,058; invalidación $41,080. No perseguir sobre $48,872.",
+  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,166; invalidación $40,555. No perseguir sobre $49,093.",
   "onchain": {
     "coste_sth": 56765.52,
     "coste_lth": 46339.5,
@@ -330,22 +330,22 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.3239127573343221,
+        "valor": -0.3241254758340779,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.2672695944489596,
+        "valor": -0.26749868254534004,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.07864546325519794,
+        "valor": -0.07864782773678458,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": -0.18071469791293193,
+        "valor": -0.18097294927295116,
         "cumple": false
       },
       {
@@ -590,7 +590,7 @@
   "avizor": {
     "sesgo": "neutral",
     "funding": 6.0860000000000003e-05,
-    "oi_chg": 0.0017814724348872435,
+    "oi_chg": 0.002930249778471117,
     "cvd_divergencia": "DIVERGENCIA (precio -1.9%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
@@ -704,7 +704,7 @@
       "nombre": "TAO",
       "d": {
         "koncorde": "compra",
-        "mago": "ESPERAR"
+        "mago": "LONG"
       },
       "s": {
         "koncorde": "neutral",
@@ -821,28 +821,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 48284,
+    "precio": 48269,
     "largos": [
       {
-        "precio": 48043,
+        "precio": 48028,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 47560,
+        "precio": 47545,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 46594,
+        "precio": 46580,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 43697,
+        "precio": 43684,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -850,37 +850,37 @@
     ],
     "cortos": [
       {
-        "precio": 48526,
+        "precio": 48511,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 49009,
+        "precio": 48993,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 49974,
+        "precio": 49959,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 52871,
+        "precio": 52855,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5761980548.3175,
+    "oi_usd": 5768588010.0147,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 48058.26082489422,
-    "resistencia": 48871.53780778994,
-    "sop_fuerte": 41080.42308480893,
-    "res_fuerte": 54701.10253581
+    "soporte": 48166.119381658515,
+    "resistencia": 49092.939093504225,
+    "sop_fuerte": 40555.03664246001,
+    "res_fuerte": 54683.76942622652
   }
 }
