@@ -1,5 +1,5 @@
 {
-  "ts": 1798658243.375081,
+  "ts": 1798678762.6960127,
   "data": {
     "nivel_coste_sth": "lejos",
     "nivel_sma365": "lejos",
@@ -8,6 +8,6 @@
     "nivel_coste_lth": "lejos",
     "regimen": "CONTRACCIÓN·0/6",
     "funding": "normal",
-    "avizor_sesgo": "neutral"
+    "avizor_sesgo": "alcista"
   }
 }

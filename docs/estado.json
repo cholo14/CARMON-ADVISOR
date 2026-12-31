@@ -1,14 +1,8 @@
 {
-  "generado": "2026-12-30T22:00:01.998730Z",
-  "precio": 48853.2,
-  "precio_chg": 0.016994279771190834,
+  "generado": "2026-12-31T00:59:25.599500Z",
+  "precio": 51036.79,
+  "precio_chg": 0.0200499999999999,
   "precio_serie": [
-    [
-      65351.1,
-      65696.2,
-      63905.0,
-      64882.9
-    ],
     [
       64882.9,
       65447.0,
@@ -269,42 +263,48 @@
     ],
     [
       48075.0,
-      48995.0,
+      50150.0,
       47703.3,
-      48892.0
+      50000.0
+    ],
+    [
+      50000.0,
+      51169.9,
+      49952.1,
+      51002.5
     ]
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** sin cambios relevantes",
+    "cambios": "🔀 **Cambió:** sesgo avizor neutral→alcista · recuperado coste LTH $49,300",
     "regimen": "CONTRACCIÓN (0/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
-    "avizor_canto": "DIVERGENCIA (precio +1.5%): futuros compran pero spot vende → los derivados mandan",
+    "avizor_canto": "DIVERGENCIA (precio +2.8%): futuros compran pero spot vende → los derivados mandan",
     "funding": "sin tensión de apalancamiento",
-    "oi": "plano",
+    "oi": "respaldado: entra dinero nuevo",
     "ciclo_flujo": "señales mixtas → trabajar el presente: dejar los dos escenarios abiertos y confirmar con el flujo (CVD)."
   },
   "escenarios": {
     "sesgo": "alcista",
-    "A": "aguantar sobre $48,204 y superar $50,839 → objetivo $56,494",
-    "B": "rechazo en $50,839 → corrección a $48,204 (zona de compra)",
-    "C": "perder $48,204 con fuerza → tesis alcista anulada"
+    "A": "aguantar sobre $50,045 y superar $51,643 → objetivo $57,298",
+    "B": "rechazo en $51,643 → corrección a $50,045 (zona de compra)",
+    "C": "perder $50,045 con fuerza → tesis alcista anulada"
   },
-  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,204; invalidación $48,204. No perseguir sobre $50,839.",
+  "plan": "El régimen NO acompaña (0/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $50,045; invalidación $50,045. No perseguir sobre $51,643.",
   "onchain": {
-    "coste_sth": 56717.49,
-    "coste_lth": 46347.54,
-    "sopr": 0.61313343,
-    "mvrv": 0.8620189292579767,
-    "sth_pl": 1.3762172993184352,
+    "coste_sth": 56700.25,
+    "coste_lth": 46340.02,
+    "sopr": 0.6572795,
+    "mvrv": 0.9001157843219386,
+    "sth_pl": 1.6472528544901965,
     "sth_pl_lectura": "equilibrio — mayoría ligeramente en beneficio",
-    "fng": 10,
+    "fng": 19,
     "fng_clasif": "miedo extremo"
   },
   "ciclo_spot": {
-    "mvrv_z": -0.02143922,
-    "mvrv_z_lectura": "infravalorado — suelo histórico de ciclo",
-    "puell": 0.6554839,
+    "mvrv_z": 0.026001835,
+    "mvrv_z_lectura": "zona baja — acumulación",
+    "puell": 0.72709835,
     "puell_lectura": "ingresos mineros normales",
     "hashribbon": "capitulación",
     "hashribbon_lectura": "capitulación minera en curso — suele marcar suelos"
@@ -320,8 +320,8 @@
     }
   },
   "dominancia": {
-    "btc_d": 54.43892231546057,
-    "usdt_d": 9.342501448062208,
+    "btc_d": 54.96495237399374,
+    "usdt_d": 9.099184411815845,
     "cuadrante": "BTC SEASON (dinero a BTC)"
   },
   "regimen": {
@@ -330,66 +330,62 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.31596380440590854,
+        "valor": -0.28441592883846156,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.2587095867613992,
+        "valor": -0.2213312173963431,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.0785571043493386,
+        "valor": -0.07842043227855289,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": -0.1710640380230164,
+        "valor": -0.034366346307392104,
         "cumple": false
       },
       {
         "desc": "Young MVRV (media 7D) ≥ 1.020",
-        "valor": 0.8620189292579767,
+        "valor": 0.9001157843219386,
         "cumple": false
       },
       {
         "desc": "LTH SOPR (media 7D) ≥ 1.000",
-        "valor": 0.61313343,
+        "valor": 0.6572795,
         "cumple": false
       }
     ]
   },
   "etf": {
-    "neto_dia": -12.7,
-    "neto_5d": 359.3,
-    "fecha": "29 Dec 2026",
+    "neto_dia": 5.2,
+    "neto_5d": 441.8,
+    "fecha": "30 Dec 2026",
     "lectura": "demanda institucional comprando (5 días en positivo)",
     "top": [
       {
-        "etf": "0.21%",
-        "flujo": -12.1
+        "etf": "0.15%",
+        "flujo": 3.0
+      },
+      {
+        "etf": "0.14%",
+        "flujo": 2.2
       }
     ]
   },
   "stablecoins": {
-    "total": 169224957966.131,
-    "chg_7d": -0.00010427246051447625,
-    "chg_30d": 7.94377859076878e-05,
+    "total": 238145583815.5232,
+    "chg_7d": -0.0004874756082595688,
+    "chg_30d": -0.001321057968436623,
     "lectura": "Plano — ni entra ni sale liquidez"
   },
   "calendario": {
     "proximos": [
       {
         "en": 0,
-        "fecha": "2026-12-30",
-        "evento": "Acta de la Fed (FOMC)",
-        "impacto": "medio",
-        "tipo": "macro",
-        "reaccion": "Acta hawkish → BAJISTA; dovish → ALCISTA. Confirma el tono de la reunión."
-      },
-      {
-        "en": 1,
         "fecha": "2026-12-31",
         "evento": "Cierre de trimestre: rebalanceo institucional",
         "impacto": "medio",
@@ -397,7 +393,7 @@
         "reaccion": "Cierre de trimestre: rebalanceo institucional, movimientos técnicos de fin de periodo."
       },
       {
-        "en": 2,
+        "en": 1,
         "fecha": "2027-01-01",
         "evento": "Datos de empleo (NFP)",
         "impacto": "alto",
@@ -405,7 +401,7 @@
         "reaccion": "Empleo muy fuerte → tipos altos, BAJISTA; muy débil → ALCISTA (ojo: señal de recesión)."
       },
       {
-        "en": 2,
+        "en": 1,
         "fecha": "2027-01-01",
         "evento": "ISM manufacturero",
         "impacto": "medio",
@@ -413,7 +409,7 @@
         "reaccion": "ISM fuerte (>50 y subiendo) → risk-on; débil → risk-off."
       },
       {
-        "en": 14,
+        "en": 13,
         "fecha": "2027-01-13",
         "evento": "Dato de inflación CPI",
         "impacto": "alto",
@@ -421,7 +417,7 @@
         "reaccion": "CPI > consenso (inflación caliente) → tipos arriba, BAJISTA; < consenso (alivio) → ALCISTA."
       },
       {
-        "en": 28,
+        "en": 27,
         "fecha": "2027-01-27",
         "evento": "Inflación PCE (la que mira la Fed)",
         "impacto": "medio",
@@ -429,7 +425,7 @@
         "reaccion": "La inflación que mira la Fed. Por encima del consenso → BAJISTA; por debajo → ALCISTA."
       },
       {
-        "en": 28,
+        "en": 27,
         "fecha": "2027-01-27",
         "evento": "Decisión de tipos FOMC",
         "impacto": "alto",
@@ -437,7 +433,7 @@
         "reaccion": "Hawkish (tipos altos / tono duro) → USD arriba, presión BAJISTA; dovish (recorte / suaviza) → ALCISTA."
       },
       {
-        "en": 30,
+        "en": 29,
         "fecha": "2027-01-29",
         "evento": "Vencimiento mensual de opciones BTC",
         "impacto": "medio",
@@ -445,7 +441,7 @@
         "reaccion": "Vencimiento de opciones: imán hacia el max pain y volatilidad al soltar tras el vencimiento."
       },
       {
-        "en": 33,
+        "en": 32,
         "fecha": "2027-02-01",
         "evento": "PIB trimestral (avance)",
         "impacto": "medio",
@@ -453,7 +449,7 @@
         "reaccion": "PIB fuerte → risk-on; débil → risk-off / miedo."
       },
       {
-        "en": 33,
+        "en": 32,
         "fecha": "2027-02-01",
         "evento": "ISM manufacturero",
         "impacto": "medio",
@@ -461,7 +457,7 @@
         "reaccion": "ISM fuerte (>50 y subiendo) → risk-on; débil → risk-off."
       },
       {
-        "en": 37,
+        "en": 36,
         "fecha": "2027-02-05",
         "evento": "Datos de empleo (NFP)",
         "impacto": "alto",
@@ -469,7 +465,7 @@
         "reaccion": "Empleo muy fuerte → tipos altos, BAJISTA; muy débil → ALCISTA (ojo: señal de recesión)."
       },
       {
-        "en": 47,
+        "en": 46,
         "fecha": "2027-02-15",
         "evento": "Dato de inflación CPI",
         "impacto": "alto",
@@ -477,7 +473,7 @@
         "reaccion": "CPI > consenso (inflación caliente) → tipos arriba, BAJISTA; < consenso (alivio) → ALCISTA."
       },
       {
-        "en": 49,
+        "en": 48,
         "fecha": "2027-02-17",
         "evento": "Acta de la Fed (FOMC)",
         "impacto": "medio",
@@ -487,15 +483,23 @@
     ],
     "pasados": [
       {
-        "hace": 2,
-        "fecha": "2026-12-28",
-        "evento": "Inflación PCE (la que mira la Fed)",
+        "hace": 1,
+        "fecha": "2026-12-30",
+        "evento": "Acta de la Fed (FOMC)",
         "tipo": "macro",
         "btc3d": null,
         "efecto": null
       },
       {
-        "hace": 5,
+        "hace": 3,
+        "fecha": "2026-12-28",
+        "evento": "Inflación PCE (la que mira la Fed)",
+        "tipo": "macro",
+        "btc3d": 4.0,
+        "efecto": "ayudó"
+      },
+      {
+        "hace": 6,
         "fecha": "2026-12-25",
         "evento": "Vencimiento trimestral de opciones BTC y ETH",
         "tipo": "cripto",
@@ -503,7 +507,7 @@
         "efecto": "perjudicó"
       },
       {
-        "hace": 16,
+        "hace": 17,
         "fecha": "2026-12-14",
         "evento": "Dato de inflación CPI",
         "tipo": "macro",
@@ -511,7 +515,7 @@
         "efecto": "perjudicó"
       },
       {
-        "hace": 21,
+        "hace": 22,
         "fecha": "2026-12-09",
         "evento": "Decisión de tipos FOMC",
         "tipo": "macro",
@@ -519,7 +523,7 @@
         "efecto": "perjudicó"
       },
       {
-        "hace": 26,
+        "hace": 27,
         "fecha": "2026-12-04",
         "evento": "Datos de empleo (NFP)",
         "tipo": "macro",
@@ -527,7 +531,7 @@
         "efecto": "ayudó"
       },
       {
-        "hace": 29,
+        "hace": 30,
         "fecha": "2026-12-01",
         "evento": "ISM manufacturero",
         "tipo": "macro",
@@ -535,7 +539,7 @@
         "efecto": "perjudicó"
       },
       {
-        "hace": 33,
+        "hace": 34,
         "fecha": "2026-11-27",
         "evento": "Inflación PCE (la que mira la Fed)",
         "tipo": "macro",
@@ -543,7 +547,7 @@
         "efecto": "neutral"
       },
       {
-        "hace": 33,
+        "hace": 34,
         "fecha": "2026-11-27",
         "evento": "Vencimiento mensual de opciones BTC",
         "tipo": "cripto",
@@ -551,7 +555,7 @@
         "efecto": "neutral"
       },
       {
-        "hace": 42,
+        "hace": 43,
         "fecha": "2026-11-18",
         "evento": "Acta de la Fed (FOMC)",
         "tipo": "macro",
@@ -563,8 +567,8 @@
   },
   "veredicto": {
     "sesgo": "alcista",
-    "a": 3,
-    "b": 2,
+    "a": 4,
+    "b": 1,
     "capas": [
       {
         "capa": "Régimen",
@@ -576,11 +580,11 @@
       },
       {
         "capa": "Avizor",
-        "voto": "n"
+        "voto": "a"
       },
       {
         "capa": "On-chain",
-        "voto": "b"
+        "voto": "n"
       },
       {
         "capa": "Macro",
@@ -593,10 +597,10 @@
     ]
   },
   "avizor": {
-    "sesgo": "neutral",
-    "funding": 9.691e-05,
-    "oi_chg": -0.005881745983184361,
-    "cvd_divergencia": "DIVERGENCIA (precio +1.5%): futuros compran pero spot vende → los derivados mandan"
+    "sesgo": "alcista",
+    "funding": 6.369e-05,
+    "oi_chg": 0.05437979683660754,
+    "cvd_divergencia": "DIVERGENCIA (precio +2.8%): futuros compran pero spot vende → los derivados mandan"
   },
   "atas": {
     "estado": "parcial",
@@ -607,50 +611,50 @@
   },
   "mtf": {
     "1H": {
-      "ao": 286.6,
+      "ao": 852.5,
       "ao_color": "verde",
-      "adx": 21.9,
-      "sqz": 569.4,
+      "adx": 29.8,
+      "sqz": 607.0,
       "sqz_color": "verde",
-      "bbwp": 19.0,
-      "ml": "neutral",
+      "bbwp": 100.0,
+      "ml": "alcista (fuerza)",
       "koncorde": "compra"
     },
     "4H": {
-      "ao": -793.9,
+      "ao": 167.0,
       "ao_color": "verde",
-      "adx": 17.6,
-      "sqz": -944.2,
-      "sqz_color": "rojo",
-      "bbwp": 25.0,
+      "adx": 19.1,
+      "sqz": 303.5,
+      "sqz_color": "verde",
+      "bbwp": 89.0,
       "ml": "neutral",
-      "koncorde": "cruce_aviso"
+      "koncorde": "compra"
     },
     "1D": {
-      "ao": -695.6,
+      "ao": -75.1,
       "ao_color": "verde",
-      "adx": 26.0,
-      "sqz": 3470.3,
+      "adx": 24.1,
+      "sqz": 4307.1,
       "sqz_color": "verde",
-      "bbwp": 22.0,
+      "bbwp": 42.0,
       "ml": "neutral",
       "koncorde": "compra"
     },
     "1S": {
-      "ao": -20126.4,
+      "ao": -19979.1,
       "ao_color": "rojo",
-      "adx": 34.8,
-      "sqz": -19995.2,
+      "adx": 34.7,
+      "sqz": -19613.0,
       "sqz_color": "rojo",
       "bbwp": 92.0,
       "ml": "bajista (débil)",
       "koncorde": "debil"
     },
     "2S": {
-      "ao": -21449.2,
+      "ao": -21289.7,
       "ao_color": "rojo",
-      "adx": 22.7,
-      "sqz": -5190.3,
+      "adx": 22.6,
+      "sqz": -4806.9,
       "sqz_color": "rojo",
       "bbwp": 90.0,
       "ml": "neutral",
@@ -660,9 +664,9 @@
       "ao": -10319.8,
       "ao_color": "rojo",
       "adx": 22.8,
-      "sqz": -36813.9,
+      "sqz": -36429.1,
       "sqz_color": "rojo",
-      "bbwp": 56.0,
+      "bbwp": 48.0,
       "ml": "bajista (débil)",
       "koncorde": "neutral"
     }
@@ -708,7 +712,7 @@
       "symbol": "TAOUSDT",
       "nombre": "TAO",
       "d": {
-        "koncorde": "salida_aviso",
+        "koncorde": "neutral",
         "mago": "ESPERAR"
       },
       "s": {
@@ -816,7 +820,7 @@
       "symbol": "DOGEUSDT",
       "nombre": "DOGE",
       "d": {
-        "koncorde": "neutral",
+        "koncorde": "cruce_aviso",
         "mago": "ESPERAR"
       },
       "s": {
@@ -826,28 +830,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 48853,
+    "precio": 51037,
     "largos": [
       {
-        "precio": 48609,
+        "precio": 50782,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 48120,
+        "precio": 50271,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 47143,
+        "precio": 49251,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 44212,
+        "precio": 46188,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -855,37 +859,37 @@
     ],
     "cortos": [
       {
-        "precio": 49097,
+        "precio": 51292,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 49586,
+        "precio": 51802,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 50563,
+        "precio": 52823,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 53494,
+        "precio": 55885,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5717847764.879,
+    "oi_usd": 6145081268.357,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 48204.03067333938,
-    "resistencia": 50838.50515710424,
-    "sop_fuerte": 48204.03067333938,
-    "res_fuerte": 56494.27406086703
+    "soporte": 50044.9823674307,
+    "resistencia": 51642.57590836655,
+    "sop_fuerte": 50044.9823674307,
+    "res_fuerte": 57297.87836271051
   }
 }
