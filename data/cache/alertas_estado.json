@@ -1,13 +1,13 @@
 {
-  "ts": 1798756490.6541317,
+  "ts": 1798774840.2194126,
   "data": {
     "nivel_coste_sth": "lejos",
     "nivel_sma365": "lejos",
     "nivel_breakeven_etf": "lejos",
     "nivel_open_anual": "lejos",
     "nivel_coste_lth": "lejos",
-    "regimen": "CONTRACCIÓN·0/6",
+    "regimen": "CONTRACCIÓN·1/6",
     "funding": "normal",
-    "avizor_sesgo": "alcista"
+    "avizor_sesgo": "neutral"
   }
 }
