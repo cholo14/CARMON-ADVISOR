@@ -1,5 +1,5 @@
 {
-  "generado": "2027-01-01T12:24:29.032708Z",
+  "generado": "2027-01-01T12:26:01.037265Z",
   "precio": 49431.8,
   "precio_chg": 0.0009902213114256764,
   "precio_serie": [
@@ -276,7 +276,7 @@
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** recuperado coste LTH $49,300",
+    "cambios": "🔀 **Cambió:** sin cambios relevantes",
     "regimen": "CONTRACCIÓN (1/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
     "avizor_canto": "DIVERGENCIA (precio +1.7%): futuros compran pero spot vende → los derivados mandan",
@@ -286,11 +286,11 @@
   },
   "escenarios": {
     "sesgo": "alcista",
-    "A": "aguantar sobre $48,841 y superar $50,589 → objetivo $53,989",
-    "B": "rechazo en $50,589 → corrección a $48,841 (zona de compra)",
+    "A": "aguantar sobre $48,842 y superar $50,589 → objetivo $53,990",
+    "B": "rechazo en $50,589 → corrección a $48,842 (zona de compra)",
     "C": "perder $48,033 con fuerza → tesis alcista anulada"
   },
-  "plan": "El régimen NO acompaña (1/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,841; invalidación $48,033. No perseguir sobre $50,589.",
+  "plan": "El régimen NO acompaña (1/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Acumular por tramos en $48,842; invalidación $48,033. No perseguir sobre $50,589.",
   "onchain": {
     "coste_sth": 56647.02,
     "coste_lth": 46330.96,
@@ -878,9 +878,9 @@
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
-    "soporte": 48840.917365329224,
-    "resistencia": 50588.976494866,
-    "sop_fuerte": 48033.17087413423,
-    "res_fuerte": 53988.92112912381
+    "soporte": 48841.568149642946,
+    "resistencia": 50589.14161924411,
+    "sop_fuerte": 48033.38995004181,
+    "res_fuerte": 53989.57191343754
   }
 }
