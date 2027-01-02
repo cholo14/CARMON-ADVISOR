@@ -1,6 +1,6 @@
 {
-  "generado": "2027-01-02T05:43:05.831088Z",
-  "precio": 46812.18,
+  "generado": "2027-01-02T08:57:25.580279Z",
+  "precio": 46875.17,
   "precio_chg": -0.00394461915113653,
   "precio_serie": [
     [
@@ -287,7 +287,7 @@
   "escenarios": {
     "sesgo": "bajista",
     "A": "perder $45,907 → objetivo $40,807",
-    "B": "defensa de $45,907 → rebote a $48,543 (sin cambio de fondo)",
+    "B": "defensa de $45,907 → rebote a $48,515 (sin cambio de fondo)",
     "C": "recuperar $53,129 con fuerza → tesis bajista anulada"
   },
   "plan": "El régimen NO acompaña (1/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Preservar liquidez; DCA spot solo en soportes fuertes ($40,807). Nada de cuchillos.",
@@ -320,8 +320,8 @@
     }
   },
   "dominancia": {
-    "btc_d": 53.747411516584144,
-    "usdt_d": 9.652357054518669,
+    "btc_d": 54.75052566723373,
+    "usdt_d": 9.83090181553392,
     "cuadrante": "RISK-OFF (dinero a stables)"
   },
   "regimen": {
@@ -330,22 +330,22 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.3414659889868884,
+        "valor": -0.34058147310677334,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.27612317109964246,
+        "valor": -0.27515697444307685,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.08072539045808824,
+        "valor": -0.08071544144109055,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": 0.08666624418419211,
+        "valor": 0.0881284513858469,
         "cumple": true
       },
       {
@@ -368,9 +368,9 @@
     "top": []
   },
   "stablecoins": {
-    "total": 237880817043.58722,
-    "chg_7d": -0.00024920984433352,
-    "chg_30d": -0.00037308255870305285,
+    "total": 237851012504.65686,
+    "chg_7d": -9.206276276829684e-05,
+    "chg_30d": -0.0005333410355632395,
     "lectura": "Plano — ni entra ni sale liquidez"
   },
   "calendario": {
@@ -581,8 +581,8 @@
   },
   "avizor": {
     "sesgo": "bajista",
-    "funding": -6.064e-05,
-    "oi_chg": -0.01355562669538457,
+    "funding": 9.33e-06,
+    "oi_chg": -0.026542573420651805,
     "cvd_divergencia": "spot y futuros ALINEADOS (vendedora) → movimiento real, sin divergencia"
   },
   "atas": {
@@ -813,28 +813,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 46812,
+    "precio": 46875,
     "largos": [
       {
-        "precio": 46578,
+        "precio": 46641,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 46110,
+        "precio": 46172,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 45174,
+        "precio": 45235,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 42365,
+        "precio": 42422,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -842,37 +842,37 @@
     ],
     "cortos": [
       {
-        "precio": 47046,
+        "precio": 47110,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 47514,
+        "precio": 47578,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 48451,
+        "precio": 48516,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 51259,
+        "precio": 51328,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5637509326.8,
+    "oi_usd": 5623565774.2043,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
     "soporte": 45907.325666703844,
-    "resistencia": 48542.59015063534,
+    "resistencia": 48514.93750982541,
     "sop_fuerte": 40806.511703736745,
-    "res_fuerte": 53129.279057562584
+    "res_fuerte": 53128.94317520964
   }
 }
