@@ -1,6 +1,6 @@
 {
-  "generado": "2027-01-02T01:55:07.548167Z",
-  "precio": 47208.55,
+  "generado": "2027-01-02T02:23:02.867697Z",
+  "precio": 47313.0,
   "precio_chg": -0.00394461915113653,
   "precio_serie": [
     [
@@ -276,7 +276,7 @@
   ],
   "lecturas": {
     "que_hago": "🔴 Defensivos — preservar liquidez, nada de perseguir",
-    "cambios": "🔀 **Cambió:** Koncorde: venta",
+    "cambios": "🔀 **Cambió:** sin cambios relevantes",
     "regimen": "CONTRACCIÓN (1/6)",
     "regimen_que_es": "El **régimen** mide el FONDO (no el momento): **EXPANSIÓN** = las 6 condiciones cumplidas (+3 días de confirmación) = ciclo alcista confirmado; **CONTRACCIÓN** = la mayoría incumplen = fondo débil; **TRANSICIÓN** = en medio.",
     "avizor_canto": "spot y futuros ALINEADOS (vendedora) → movimiento real, sin divergencia",
@@ -287,8 +287,8 @@
   "escenarios": {
     "sesgo": "bajista",
     "A": "perder $45,874 → objetivo $40,777",
-    "B": "defensa de $45,874 → rebote a $48,185 (sin cambio de fondo)",
-    "C": "recuperar $53,115 con fuerza → tesis bajista anulada"
+    "B": "defensa de $45,874 → rebote a $48,187 (sin cambio de fondo)",
+    "C": "recuperar $53,118 con fuerza → tesis bajista anulada"
   },
   "plan": "El régimen NO acompaña (1/6): fondo frío. Defensivos — preservar liquidez, nada de perseguir; solo acumulación spot por tramos en soportes fuertes. Cero apalancamiento. Preservar liquidez; DCA spot solo en soportes fuertes ($40,777). Nada de cuchillos.",
   "onchain": {
@@ -330,22 +330,22 @@
     "condiciones": [
       {
         "desc": "precio sobre SMA365 ≥ +2%",
-        "valor": -0.3359001681470414,
+        "valor": -0.33443351132243193,
         "cumple": false
       },
       {
         "desc": "precio sobre SMA90 ≥ 0%",
-        "valor": -0.2700436436561551,
+        "valor": -0.2684417262441513,
         "cumple": false
       },
       {
         "desc": "pendiente SMA90 (14d) ≥ 0%",
-        "valor": -0.08066278541177385,
+        "valor": -0.08064628795463136,
         "cumple": false
       },
       {
         "desc": "retorno 28D ≥ +3%",
-        "valor": 0.09586730893288142,
+        "valor": 0.09829194049682544,
         "cumple": true
       },
       {
@@ -582,7 +582,7 @@
   "avizor": {
     "sesgo": "bajista",
     "funding": -6.064e-05,
-    "oi_chg": -0.01836597384263494,
+    "oi_chg": -0.01323429800809095,
     "cvd_divergencia": "spot y futuros ALINEADOS (vendedora) → movimiento real, sin divergencia"
   },
   "atas": {
@@ -813,28 +813,28 @@
     }
   ],
   "liquidaciones": {
-    "precio": 47209,
+    "precio": 47313,
     "largos": [
       {
-        "precio": 46973,
+        "precio": 47076,
         "lev": 100,
         "dist_pct": -0.5,
         "intensidad": 18
       },
       {
-        "precio": 46500,
+        "precio": 46603,
         "lev": 50,
         "dist_pct": -1.5,
         "intensidad": 24
       },
       {
-        "precio": 45556,
+        "precio": 45657,
         "lev": 25,
         "dist_pct": -3.5,
         "intensidad": 30
       },
       {
-        "precio": 42724,
+        "precio": 42818,
         "lev": 10,
         "dist_pct": -9.5,
         "intensidad": 28
@@ -842,37 +842,37 @@
     ],
     "cortos": [
       {
-        "precio": 47445,
+        "precio": 47550,
         "lev": 100,
         "dist_pct": 0.5,
         "intensidad": 18
       },
       {
-        "precio": 47917,
+        "precio": 48023,
         "lev": 50,
         "dist_pct": 1.5,
         "intensidad": 24
       },
       {
-        "precio": 48861,
+        "precio": 48969,
         "lev": 25,
         "dist_pct": 3.5,
         "intensidad": 30
       },
       {
-        "precio": 51693,
+        "precio": 51808,
         "lev": 10,
         "dist_pct": 9.5,
         "intensidad": 28
       }
     ],
-    "oi_usd": 5645898744.9788,
+    "oi_usd": 5675413738.736,
     "_nota": "aproximación por tramos de apalancamiento (no es el heatmap real)"
   },
   "niveles": {
     "soporte": 45874.102166703844,
-    "resistencia": 48185.377049771065,
+    "resistencia": 48187.275943189816,
     "sop_fuerte": 40776.97970373675,
-    "res_fuerte": 53115.03616120403
+    "res_fuerte": 53117.55949453737
   }
 }
